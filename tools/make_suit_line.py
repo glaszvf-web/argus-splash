@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import cv2, numpy as np, os
 
-SRC = r"E:\<workspace>\projects\jarvis-splash\src\boot\assets\hud\ironman.png"
+SRC = r"E:\<workspace>\projects\jarvis-splash\src\boot\assets\hud\armor-hud.png"
 DST = r"E:\<workspace>\projects\jarvis-splash\src\boot\assets\hud\suit-line.png"
 
 img = cv2.imread(SRC, cv2.IMREAD_UNCHANGED)
