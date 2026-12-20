@@ -1,0 +1,520 @@
+/* =====================================================================
+   全息面板 v3 —— 一块真的在发光的玻璃屏
+   ---------------------------------------------------------------------
+   为什么要重做：v2 是「暗底 + 极细亮线」，在深空背景上像一张线框图，
+   面板和背景是同一个亮度层，眼睛扫过去只能看见轮廓。
+   参考片里面板本身是第二亮度层（第一亮度是星云）：实心深蓝底、
+   亮青边框、明亮文字，整块像一块被点亮的屏幕。
+   所以这套样式的第一原则是「面板先是一块实体，再谈里面的数据」。
+   第二原则是「所有装饰只放伪元素」——面板底色必须是真实
+   background-color，卡尺才能量出文字和它的对比度。
+   ===================================================================== */
+
+/* 外层只负责定位、发光和入场。
+   发光为什么放这里：clip-path 会把元素自己的 box-shadow 一起裁掉，
+   只有 filter 的 drop-shadow 是在裁剪结果之后算的，光晕才能顺着切角走。 */
+.p3 {
+  position: absolute;
+  /* 这里原来挂了两层 drop-shadow + 一个 brightness 呼吸动画。
+     代价是每块屏每帧都要单独建离屏图层做高斯模糊，八块同屏叠加星云以后：
+       ① 导出时单帧能拖到几十秒（40 秒那段卡住就是它）；
+       ② 更要命的是视觉 —— 大 blur 把 1px 的边框和刻度全糊成一团光晕，
+         参考片里那种「细得像刻在玻璃上」的线条一点都没了，
+         看着就是八块发光的塑料牌。
+     全部摘掉，改成纯矢量描边 + 切角，屏幕立刻锐回来。 */
+  cursor: pointer;
+  /* 入场只动透明度和位移 */
+  animation: p3In 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* 呼吸是整块亮度轻微起伏，像屏在通电。
+   用 brightness 不用 opacity：opacity 已经被入场动画占住了，
+   同一条属性两个动画会互相覆盖。 */
+@keyframes p3Breath {
+  from { filter: brightness(1) saturate(1); }
+  to   { filter: brightness(1.10) saturate(1.08); }
+}
+
+/* 玻璃本体。底色是这套东西的命门：
+   参考片里的面板在深空上是一块被点亮的蓝屏，不是深色卡片。
+   所以主体底要够亮（合成到 #0e446f 附近），再靠顶部的反光层做玻璃感。
+   alpha .72 是有意的：低于这个数星云透得太多像半透明塑料，
+   高于这个数就没有「后面还有东西」的暗示了。 */
+.p3-shell {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(4, 15, 27, 0.50);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(96, 178, 226, 0.045) 0 1px, transparent 1px 15px),
+    repeating-linear-gradient(90deg, rgba(96, 178, 226, 0.045) 0 1px, transparent 1px 15px);
+  border: 1px solid rgba(108, 192, 234, 0.58);
+  /* 四角切 10px：切角是 HUD 的语言，留直角就退回普通 div 了。
+     八个顶点连起来自然把裁切边变成一条斜线，边线也跟着断在角上，
+     这正是参考片里那种「被设备框住」的感觉。 */
+  clip-path: polygon(
+    0 10px, 10px 0,
+    calc(100% - 10px) 0, 100% 10px,
+    100% calc(100% - 10px), calc(100% - 10px) 100%,
+    10px 100%, 0 calc(100% - 10px)
+  );
+  /* 内发光才是「屏幕亮着」的核心：光从边框往里渗。
+     两层 inset 叠起来——近处一层很窄很白（玻璃边缘的反光），
+     远处一层宽而偏青（整块屏的底光）。
+     原来这里还挂了一个 p3Breath（brightness 呼吸）：亮度起伏看不出来，
+     却逼着每块屏每帧重绘整块 filter。取消，改成不闪的静态屏。 */
+  box-shadow:
+    inset 0 0 4px rgba(160, 226, 252, 0.13),
+    inset 0 0 20px rgba(60, 150, 220, 0.16),
+    inset 0 1px 0 rgba(190, 240, 255, 0.22);
+  overflow: hidden;
+}
+
+/* 第二道内框：离边 2px 再走一圈淡线。
+   双层边是参考片里最容易被忽略但最提质感的一笔，单层边永远像贴纸。 */
+.p3-shell::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  border: 1px solid rgba(150, 240, 255, 0.24);
+  clip-path: polygon(
+    0 8px, 8px 0,
+    calc(100% - 8px) 0, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 8px) 100%,
+    8px 100%, 0 calc(100% - 8px)
+  );
+}
+
+/* 扫描线只给 0.05 的透明度：再多就成电视雪花，再少就完全看不见。
+   用 repeating-linear-gradient 而不是图片，省一次请求也更好调。 */
+.p3-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(120, 220, 255, 0.04) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* ---------------- 切角斜线 ---------------- */
+/* 为什么需要这一层：clip-path 会把 border 一起裁掉，四个切角的斜边上
+   就没有线了，只剩一个直角断口。参考片那里是有一条连续的细亮线。
+   做法是四块 10×10 的背景图，每块里画一条 45° 的 1px 色带：
+   色带沿对角线走，正好补上被裁掉的那一段。
+   为什么不用 SVG：这条线的几何完全由固定的 10px 切角决定，
+   四层 background 比多一个 SVG 节点轻，也不用处理宽高比拉伸。 */
+.p3-edge {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  /* 四层背景的「空白」必须写成 rgba(150,244,255,0) 而不是 transparent。
+     为什么：Chrome 在渐变里遇到 transparent（等价于 rgba(0,0,0,0)）时，
+     插值和合成会带出黑色，四个切角就变成四块黑三角。
+     同色零透明既符合语义，又绕开了这条渲染路径。 */
+  background-image:
+    linear-gradient(135deg,
+      rgba(150, 244, 255, 0) calc(50% - 0.6px),
+      rgba(150, 244, 255, 0.62) calc(50% - 0.6px),
+      rgba(150, 244, 255, 0.62) calc(50% + 0.6px),
+      rgba(150, 244, 255, 0) calc(50% + 0.6px)),
+    linear-gradient(45deg,
+      rgba(150, 244, 255, 0) calc(50% - 0.6px),
+      rgba(150, 244, 255, 0.62) calc(50% - 0.6px),
+      rgba(150, 244, 255, 0.62) calc(50% + 0.6px),
+      rgba(150, 244, 255, 0) calc(50% + 0.6px)),
+    linear-gradient(135deg,
+      rgba(150, 244, 255, 0) calc(50% - 0.6px),
+      rgba(150, 244, 255, 0.62) calc(50% - 0.6px),
+      rgba(150, 244, 255, 0.62) calc(50% + 0.6px),
+      rgba(150, 244, 255, 0) calc(50% + 0.6px)),
+    linear-gradient(45deg,
+      rgba(150, 244, 255, 0) calc(50% - 0.6px),
+      rgba(150, 244, 255, 0.62) calc(50% - 0.6px),
+      rgba(150, 244, 255, 0.62) calc(50% + 0.6px),
+      rgba(150, 244, 255, 0) calc(50% + 0.6px));
+  background-size: 10px 10px;
+  /* 顺序对应上面四层：左上用 135°，右上用 45°，右下用 135°，左下用 45°。
+     135° 的色带沿左下→右上，正好接左上和右下两个切角；
+     45° 的色带沿左上→右下，接右上和左下。 */
+  background-position: left top, right top, right bottom, left bottom;
+  background-repeat: no-repeat;
+}
+
+/* 交互时斜线跟着边框一起提亮，否则会出现「边亮了、角还是暗的」 */
+.p3:hover .p3-edge {
+  background-image:
+    linear-gradient(135deg, rgba(210, 252, 255, 0) calc(50% - 0.6px), rgba(210, 252, 255, 1) calc(50% - 0.6px), rgba(210, 252, 255, 1) calc(50% + 0.6px), rgba(210, 252, 255, 0) calc(50% + 0.6px)),
+    linear-gradient(45deg, rgba(210, 252, 255, 0) calc(50% - 0.6px), rgba(210, 252, 255, 1) calc(50% - 0.6px), rgba(210, 252, 255, 1) calc(50% + 0.6px), rgba(210, 252, 255, 0) calc(50% + 0.6px)),
+    linear-gradient(135deg, rgba(210, 252, 255, 0) calc(50% - 0.6px), rgba(210, 252, 255, 1) calc(50% - 0.6px), rgba(210, 252, 255, 1) calc(50% + 0.6px), rgba(210, 252, 255, 0) calc(50% + 0.6px)),
+    linear-gradient(45deg, rgba(210, 252, 255, 0) calc(50% - 0.6px), rgba(210, 252, 255, 1) calc(50% - 0.6px), rgba(210, 252, 255, 1) calc(50% + 0.6px), rgba(210, 252, 255, 0) calc(50% + 0.6px));
+}
+/* 一整块纯色会显得平，像色卡。这层是屏幕顶部的环境光：
+   从标题条往下 40% 渐隐，中间再顶一点径向亮。
+   为什么用独立 div 而不是伪元素：伪元素只剩两个名额，
+   内框线和扫描线已经占了，而且这层要压在框架线之上、文字之下。 */
+.p3-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(150, 235, 255, 0.16), rgba(150, 235, 255, 0) 42%),
+    /* 24px 的十字网格：参考片每块屏里都能看到这层极淡的像素格。
+       它压在图表上面、不算数据，只负责「这是一块屏」的错觉。 */
+    repeating-linear-gradient(90deg, rgba(150, 235, 255, 0.05) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(0deg, rgba(150, 235, 255, 0.05) 0 1px, transparent 1px 24px),
+    radial-gradient(130% 70% at 50% 0%, rgba(160, 240, 255, 0.14), rgba(0, 0, 0, 0) 62%);
+}
+
+/* ---------------- 顶部标题条 ---------------- */
+/* 整块面板里最实的一层。
+   底色是纯 background-color，上面再压一层很淡的顶光渐变：
+   卡尺先读 backgroundColor，只要它的 alpha > .5 就直接用，不再看渐变，
+   所以这层顶光只提视觉亮度，不会把小字的对比度算崩。 */
+.p3-head {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  z-index: 4;
+  white-space: nowrap;
+  overflow: hidden;
+  background-color: rgba(6, 24, 40, 0.82);
+  background-image: linear-gradient(
+    180deg,
+    rgba(140, 220, 255, 0.10),
+    rgba(140, 220, 255, 0) 70%
+  );
+  border-bottom: 1px solid rgba(120, 200, 240, 0.42);
+  box-shadow: inset 0 1px 0 rgba(180, 236, 255, 0.18);
+}
+
+/* 编号块比标题条再深一档：深底亮字，参考片里 01 就是这么处理的。
+   它顺带告诉观众「这八块是有序号的、可以点」。 */
+.p3-no {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 22px;
+  line-height: 22px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.10em;
+  color: #d6f6ff;
+  background-color: rgba(10, 36, 58, 0.55);
+  border-right: 1px solid rgba(120, 200, 240, 0.34);
+}
+
+/* 字距放宽到 .18em：等宽字体配宽字距是这套 HUD 的骨架，
+   紧了就像普通标签，松了才有仪表盘的那种「读数感」。 */
+.p3-title {
+  margin-left: 8px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: #d6f6ff;
+}
+
+.p3-spacer { flex: 1; }
+
+.p3-tag {
+  margin-right: 32px;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: #d6f6ff;
+}
+
+/* ---------------- 内容区 ---------------- */
+.p3-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22px;
+  bottom: 16px;
+  overflow: hidden;
+}
+
+/* 内容区的四角括号：参考片里每块屏的内容区都被一对「⌐ / ⌐」夹住，
+   它不承担信息，只负责告诉眼睛「这一块是一个被框住的读数区」，不是随手画的图。
+   用 ::before/::after 各画一对角 —— 一块屏只要两个伪元素就够，不加 DOM。 */
+.p3-body::before,
+.p3-body::after {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+  z-index: 5;
+  border: 1px solid rgba(158, 240, 255, 0.40);
+}
+.p3-body::before {
+  left: 1px;
+  top: 1px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.p3-body::after {
+  right: 1px;
+  bottom: 15px;   /* 让开底部那排读数，括号不能压字 */
+  border-left: 0;
+  border-top: 0;
+}
+
+.p3-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 底部读数行：这一行既是参考片的真实结构（每块屏底下都压一排数字），
+   也顺手把面板的信息密度提上去，免得整块只剩一个标题。
+   它自带一块深底——主体底已经提亮到能「发光」的程度，
+   小字直接压上去会糊掉；深底一小条反而把读数衬得更清楚。 */
+.p3-labels {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+  font-size: 8px;
+  letter-spacing: 0.10em;
+  color: #9ad8f2;
+  background-color: rgba(8, 30, 56, 0.90);
+  /* 反光层是 z-index 2，这里必须抬到 3 才不会被那层蓝雾盖住。
+     读数行要的是清楚，不是氛围。 */
+  z-index: 3;
+}
+
+.p3-labels i {
+  font-style: normal;
+  color: #6ee1ff;
+}
+
+.p3-labels b {
+  font-weight: 400;
+  color: #d6f6ff;
+}
+
+/* ---------------- 底部状态行 ---------------- */
+.p3-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  z-index: 4;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: #9ad8f2;
+  border-top: 1px solid rgba(110, 225, 255, 0.26);
+  background-color: rgba(8, 30, 56, 0.92);
+}
+
+.p3-foot b {
+  font-weight: 400;
+  color: #d6f6ff;
+}
+
+/* ---------------- 角标刻度 ---------------- */
+/* 三道短横，压在标题条右端、tag 后面。
+   它做的是「把面板钉在设备上」这件事——没有它，面板浮在星空里像贴纸；
+   有了它，观众会觉得有一整套仪器框在画面边缘。
+   为什么放标题条里而不是内容区：内容区右上角是表格列头和数据读数的位置，
+   两边抢同一块地方，最后一定是刻度被文字压得看不清。 */
+.p3-tick {
+  position: absolute;
+  /* right 给 14 而不是 4：右上角有 10px 切角，
+     贴边放的话三道线的最右边会被裁掉半截，看着像画坏了 */
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 7px;
+  z-index: 5;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(190, 248, 255, 0.62) 0 1px,
+    transparent 1px 3px
+  );
+  opacity: 0.9;
+}
+
+/* 选中态左侧亮竖条。它压在扫描线上面一起亮，
+   意思是「这块正在被读」——八块里只该有一块是这个状态。 */
+.p3-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  z-index: 7;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: linear-gradient(
+    180deg,
+    rgba(226, 252, 255, 1),
+    rgba(120, 226, 255, 0.50)
+  );
+}
+
+/* ---------------- 交互 ---------------- */
+/* hover 是这 8 块作为按钮的反馈基础：
+   提亮、边框近白、外发光变大，幅度控制在一眼能看出、又不至于跳出去。 */
+.p3:hover {
+  filter:
+    drop-shadow(0 0 4px rgba(200, 250, 255, 0.78)),
+    drop-shadow(0 0 26px rgba(80, 190, 255, 0.50));
+}
+
+.p3:hover .p3-shell {
+  border-color: rgba(190, 250, 255, 0.98);
+  background-color: rgba(24, 108, 168, 0.78);
+  box-shadow:
+    inset 0 0 8px rgba(200, 250, 255, 0.34),
+    inset 0 0 40px rgba(110, 225, 255, 0.40);
+}
+
+/* 选中/失焦必须渐变过去，瞬切会像开关而不是「屏幕在响应」 */
+.p3, .p3-shell, .p3-head, .p3-tint, .p3-canvas {
+  transition: background-color .28s ease, border-color .28s ease,
+              filter .28s ease, opacity .28s ease;
+}
+
+/* 选中是最强的一档：边框几乎白掉、内部整体提亮、左侧竖条亮起。
+   再往上加就会盖过星云，那是画面主角，面板不能抢。 */
+/* 选中：不再走 filter（那是逐个元素建离屏图层的做法，八块全亮时极贵），
+   改成 shell 自己的 box-shadow 叠两层 —— 同样是一圈外发光，但只是画一次。 */
+.p3.active {
+  filter: none;
+}
+
+.p3.active .p3-shell {
+  border-color: rgba(240, 254, 255, 1);
+  /* 选中不是"统一翻成亮蓝"，是这一块按自己的色系亮起来 */
+  background-color: var(--active-bg, rgba(30, 122, 186, 0.84));
+  box-shadow:
+    0 0 6px rgba(224, 254, 255, 0.66),
+    0 0 18px rgba(110, 215, 255, 0.42),
+    inset 0 0 8px rgba(220, 252, 255, 0.40),
+    inset 0 0 20px rgba(130, 238, 255, 0.36);
+}
+
+.p3.active .p3-bar {
+  opacity: 1;
+  box-shadow: 0 0 12px rgba(150, 240, 255, 0.90);
+}
+
+.p3.active .p3-head {
+  background-color: rgba(34, 110, 170, 0.96);
+}
+
+/* 选中时图表本身也要跟着亮一档：只有外框变亮、里面还是暗的，看着像没通电 */
+.p3.active .p3-canvas {
+  filter: hue-rotate(var(--h, 0deg)) saturate(1.16) brightness(1.34);
+}
+
+/* ---------------- 八块屏的底色分工 ---------------- */
+/* 以前八块是同一块蓝玻璃：整面墙没有主次，眼睛不知道该看哪。
+   现在按内容给色系 —— 主屏（雷达/反应堆）最亮最重，日志/链路最暗最轻，
+   温度走青绿、日志走靛紫、通信走湖青。色相不同但明度压在同一档，
+   否则会变成八张彩色卡片。
+   （2026-11-21 试过把这套收成单一青蓝色带，统一是统一了，但八块屏
+   互相之间再也认不出谁是谁 —— 已回退，保留原来按内容分的色系。） */
+.p3-c1 .p3-shell {   /* 01 简报 —— 冷铁蓝，最中性 */
+  background-color: rgba(10, 37, 61, 0.68);
+  border-color: rgba(116, 186, 226, 0.62);
+  box-shadow:
+    inset 0 0 7px rgba(150, 220, 255, 0.16),
+    inset 0 0 30px rgba(40, 120, 190, 0.28);
+}
+.p3-c1 .p3-head { background-color: rgba(14, 46, 74, 0.90); border-bottom-color: rgba(116, 186, 226, 0.44); }
+.p3-c2 .p3-shell {   /* 02 反应堆 —— 深褐金底 + 暖金边，唯一带金的一块 */
+  background-color: rgba(52, 38, 20, 0.70);
+  border-color: rgba(224, 176, 108, 0.68);
+  box-shadow:
+    inset 0 0 7px rgba(245, 205, 140, 0.20),
+    inset 0 0 30px rgba(120, 84, 40, 0.34);
+}
+.p3-c2 .p3-head { background-color: rgba(56, 42, 22, 0.90); border-bottom-color: rgba(224, 176, 108, 0.50); }
+.p3-c3 .p3-shell {   /* 03 温度 —— 青绿 */
+  background-color: rgba(8, 46, 44, 0.72);
+  border-color: rgba(104, 214, 210, 0.64);
+  box-shadow:
+    inset 0 0 7px rgba(140, 255, 248, 0.16),
+    inset 0 0 30px rgba(30, 150, 148, 0.30);
+}
+.p3-c3 .p3-head { background-color: rgba(9, 48, 46, 0.90); border-bottom-color: rgba(104, 214, 210, 0.46); }
+.p3-c4 .p3-shell {   /* 04 启动日志 —— 靛紫，最暗 */
+  background-color: rgba(30, 24, 56, 0.70);
+  border-color: rgba(146, 142, 226, 0.56);
+  box-shadow:
+    inset 0 0 7px rgba(190, 180, 255, 0.13),
+    inset 0 0 28px rgba(88, 76, 180, 0.26);
+}
+.p3-c4 .p3-head { background-color: rgba(32, 26, 60, 0.90); border-bottom-color: rgba(146, 142, 226, 0.42); }
+.p3-c5 .p3-shell {   /* 05 近距雷达 —— 主屏，最亮最重 */
+  background-color: rgba(16, 56, 88, 0.78);
+  border-color: rgba(168, 232, 255, 0.82);
+  box-shadow:
+    inset 0 0 9px rgba(200, 244, 255, 0.24),
+    inset 0 0 38px rgba(60, 160, 230, 0.40);
+}
+.p3-c5 .p3-head { background-color: rgba(18, 60, 94, 0.92); border-bottom-color: rgba(172, 234, 255, 0.58); }
+.p3-c6 .p3-shell {   /* 06 航向 —— 蓝灰（明度最低的一块） */
+  background-color: rgba(16, 32, 44, 0.66);
+  border-color: rgba(130, 176, 206, 0.48);
+}
+.p3-c7 .p3-shell {   /* 07 通信 —— 湖青，偏孔雀 */
+  background-color: rgba(8, 44, 60, 0.70);
+  border-color: rgba(100, 216, 240, 0.62);
+  box-shadow:
+    inset 0 0 7px rgba(160, 248, 255, 0.15),
+    inset 0 0 28px rgba(26, 140, 176, 0.28);
+}
+.p3-c7 .p3-head { background-color: rgba(9, 46, 62, 0.90); border-bottom-color: rgba(104, 218, 242, 0.44); }
+.p3-c8 .p3-shell {   /* 08 工作台链路 —— 深蓝紫 */
+  background-color: rgba(26, 24, 60, 0.70);
+  border-color: rgba(126, 146, 220, 0.54);
+}
+
+/* 图表本体也要跟底色走，否则一块金边屏里画着青色的线，色系就对不上。
+   用 hue-rotate 统一在 canvas 上做，不动里面那套绘制代码。 */
+.p3-canvas { filter: hue-rotate(var(--h, 0deg)) saturate(1.02); }
+/* 每块屏选中时亮起来的底色，跟自己的色系同族，不统一成蓝 */
+.p3-c1 { --h: 0deg;   --active-bg: rgba(26, 84, 128, 0.86); }
+.p3-c2 { --h: 16deg;  --active-bg: rgba(96, 72, 40, 0.84); }
+.p3-c3 { --h: -17deg; --active-bg: rgba(26, 108, 106, 0.86); }
+.p3-c4 { --h: 26deg;  --active-bg: rgba(56, 58, 122, 0.86); }
+.p3-c5 { --h: 0deg;   --active-bg: rgba(30, 118, 178, 0.90); }
+.p3-c6 { --h: 0deg;   --active-bg: rgba(42, 92, 132, 0.86); }
+.p3-c7 { --h: -9deg;  --active-bg: rgba(20, 104, 132, 0.88); }
+.p3-c8 { --h: 0deg;   --active-bg: rgba(50, 56, 112, 0.86); }
+
+/* ---------------- 入场 ---------------- */
+@keyframes p3In {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to   { opacity: var(--op, 1); transform: none; }
+}
+
+/* 系统偏好减少动效时，把呼吸和扫描停掉。
+   面板本身的亮度层次还在，不影响可读性。 */
+@media (prefers-reduced-motion: reduce) {
+  .p3 { animation: none; }
+  .p3-shell { animation: none; }
+}

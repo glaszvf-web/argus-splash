@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>HOLO PANELS · PROTOTYPE</title>
+<link rel="stylesheet" href="holo.css" />
+</head>
+<body>
+<div id="stage">
+  <div id="reactor-bg"></div>
+  <svg id="links" width="100%" height="100%"></svg>
+  <div id="sweep"></div>
+</div>
+<div id="hint">HOLOGRAPHIC PANELS · PROTOTYPE</div>
+<div id="brand">AEMEATH <span>INDUSTRIES</span></div>
+<script src="holo-panel.js"></script>
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var W = window.innerWidth;
+  var H = window.innerHeight;
+
+  var defs = [
+    { kind: 'wave',  title: '01 · TELEMETRY',   w: 296, h: 132, x: 46,          y: H * 0.075, opacity: 0.95, delay: 1.55 },
+    { kind: 'stats', title: '02 · DRIVE',       w: 256, h: 160, x: 64,          y: H * 0.275, opacity: 0.88, delay: 1.95 },
+    { kind: 'log',   title: '03 · BOOT LOG',    w: 256, h: 148, x: 46,          y: H * 0.505, opacity: 0.78, delay: 2.35 },
+    { kind: 'radar', title: '04 · PROXIMITY',   w: 226, h: 168, x: 74,          y: H * 0.715, opacity: 0.72, delay: 2.75 },
+
+    { kind: 'radar', title: '05 · SCAN',        w: 248, h: 182, x: W - 296,     y: H * 0.065, opacity: 0.92, delay: 1.75 },
+    { kind: 'wave',  title: '06 · COMMS',       w: 280, h: 130, x: W - 314,     y: H * 0.295, opacity: 0.85, delay: 2.15 },
+    { kind: 'stats', title: '07 · WORKSPACE',   w: 244, h: 146, x: W - 286,     y: H * 0.505, opacity: 0.76, delay: 2.55 },
+    { kind: 'log',   title: '08 · DIAGNOSTICS', w: 244, h: 126, x: W - 286,     y: H * 0.705, opacity: 0.66, delay: 3.00 }
+  ];
+
+  defs.forEach(function (d) {
+    var el = window.HoloPanel.create(d.kind, d);
+    stage.appendChild(el);
+  });
+
+  // 屏与反应堆之间的细连线
+  var svg = document.getElementById('links');
+  var NS = 'http://www.w3.org/2000/svg';
+  var cx = W / 2, cy = H / 2;
+
+  defs.forEach(function (d, i) {
+    var left = d.x + d.w < W / 2;
+    var sy = d.y + d.h / 2;
+    var sx = left ? d.x + d.w : d.x;
+    var midX = left ? (sx + cx) / 2 : (sx + cx) / 2;
+
+    var path = document.createElementNS(NS, 'path');
+    var dPath = 'M ' + cx + ' ' + cy +
+                ' L ' + midX + ' ' + cy +
+                ' L ' + midX + ' ' + sy +
+                ' L ' + sx + ' ' + sy;
+    path.setAttribute('d', dPath);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'rgba(110,231,255,0.16)');
+    path.setAttribute('stroke-width', '1');
+    path.setAttribute('stroke-dasharray', '3 5');
+    svg.appendChild(path);
+
+    var dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('cx', sx);
+    dot.setAttribute('cy', sy);
+    dot.setAttribute('r', '2.2');
+    dot.setAttribute('fill', 'rgba(140,235,255,0.55)');
+    svg.appendChild(dot);
+
+    var dot2 = document.createElementNS(NS, 'circle');
+    dot2.setAttribute('cx', midX);
+    dot2.setAttribute('cy', cy);
+    dot2.setAttribute('r', '1.6');
+    dot2.setAttribute('fill', 'rgba(140,235,255,0.35)');
+    svg.appendChild(dot2);
+  });
+})();
+</script>
+</body>
+</html>

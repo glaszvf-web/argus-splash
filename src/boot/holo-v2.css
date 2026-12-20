@@ -1,0 +1,51 @@
+
+/* ===== 全息屏 v2：参考视频那套精细仪表 ===== */
+.h2{
+  position:absolute;
+  background:linear-gradient(150deg, rgba(8,26,40,.84), rgba(4,12,20,.62));
+  border:1px solid rgba(79,212,255,.34);
+  clip-path:polygon(0 10px,10px 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%);
+  box-shadow:0 0 26px rgba(30,140,220,.16), inset 0 0 34px rgba(20,90,150,.12);
+  overflow:hidden;
+}
+.h2::before{
+  content:"";position:absolute;inset:3px;pointer-events:none;
+  border:1px solid rgba(79,212,255,.10);
+  clip-path:polygon(0 8px,8px 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%);
+}
+.h2::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg, rgba(90,200,255,.045) 0 1px, transparent 1px 3px);
+}
+.h2-head{
+  height:20px;display:flex;align-items:center;gap:7px;padding:0 10px;
+  border-bottom:1px solid rgba(79,212,255,.22);
+  background:linear-gradient(90deg, rgba(20,80,120,.45), rgba(10,30,46,.05));
+  font:9px/1 Consolas,monospace;letter-spacing:.16em;color:#bfefff;
+  white-space:nowrap;overflow:hidden;
+}
+.h2-no{color:rgba(79,212,255,.8)}
+.h2-title{color:rgba(200,245,255,.92)}
+.h2-spacer{flex:1}
+.h2-tag{color:rgba(120,210,245,.45);font-size:8px}
+.h2-canvas{display:block;width:100%}
+.h2-foot{
+  position:absolute;left:0;right:0;bottom:0;height:15px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 10px;font:8px/1 Consolas,monospace;letter-spacing:.14em;
+  color:rgba(120,200,240,.42);
+  border-top:1px solid rgba(79,212,255,.12);
+}
+.h2-foot b{color:rgba(150,235,255,.7);font-weight:400}
+/* 连接端口 */
+.h2-port{
+  position:absolute;width:5px;height:5px;border:1px solid rgba(79,212,255,.55);
+  background:rgba(10,30,46,.8);
+}
+.h2-port.p1{left:-3px;top:50%;transform:translateY(-50%)}
+.h2-port.p2{right:-3px;top:50%;transform:translateY(-50%)}
+.h2{animation:h2In .8s cubic-bezier(.2,.7,.3,1) both}
+@keyframes h2In{
+  from{opacity:0;transform:translateY(9px) scale(.985)}
+  to{opacity:var(--op,1);transform:none}
+}

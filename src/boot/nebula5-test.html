@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Nebula5 · 光带星云单测</title>
+<style>
+  html,body{margin:0;height:100%;background:#03060b;overflow:hidden}
+  #c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+  #hud{position:fixed;left:14px;top:12px;z-index:5;color:#8fd8ff;
+       font:11px/1.7 "Consolas",monospace;letter-spacing:.06em;
+       text-shadow:0 0 8px rgba(80,190,255,.5);pointer-events:none;white-space:pre}
+  #hud b{color:#eaf7ff;font-weight:400}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">Nebula5 加载中…</div>
+
+<script type="module">
+import { Nebula5 } from './render-nebula5.js';
+
+const qs = new URLSearchParams(location.search);
+const canvas = document.getElementById('c');
+const hud = document.getElementById('hud');
+
+const opts = {};
+['ribbons','radius','width','seg','amp','alpha','camZ','bgStars','seed',
+ 'bloomStrength','bloomRadius','bloomThreshold','offsetX','offsetY'
+].forEach(k => { if (qs.has(k)) opts[k] = parseFloat(qs.get(k)); });
+
+let rt;
+try {
+  rt = Nebula5(canvas, opts);
+} catch (e) {
+  hud.textContent = 'ERROR: ' + ((e && e.stack) || e);
+  window.__nebula5Err = String((e && e.stack) || e);
+  throw e;
+}
+window.__nebula5Rt = rt;
+
+const info = rt.info();
+hud.innerHTML =
+  'Nebula5 光带  <b>' + info.ribbons + '</b> 条 × <b>' + info.seg + '</b> 段 = <b>' +
+  info.verts.toLocaleString() + '</b> 顶点\n' +
+  'radius <b>' + info.radius + '</b>   bloom <b>' + info.bloom.join(' / ') + '</b>\n' +
+  '拖动旋转 · 滚轮缩放';
+
+if (qs.has('p')) {
+  const pr = parseFloat(qs.get('p')) || 0;
+  setTimeout(() => rt.renderAt(pr), 150);
+}
+</script>
+</body>
+</html>

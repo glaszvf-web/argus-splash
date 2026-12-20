@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>EMERGE · TEST</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;background:#000;overflow:hidden;
+    font-family:"Segoe UI",sans-serif}
+  canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+  #white{
+    position:fixed;inset:0;background:#f4fbff;pointer-events:none;
+    animation:whiteFade 3.2s cubic-bezier(.35,.0,.25,1) .5s both;
+  }
+  @keyframes whiteFade{
+    0%{opacity:1}
+    24%{opacity:.92}
+    52%{opacity:.34}
+    74%{opacity:.08}
+    100%{opacity:0}
+  }
+  #neb{opacity:0;animation:nebIn 4.4s cubic-bezier(.4,.0,.3,1) .7s both}
+  @keyframes nebIn{
+    0%{opacity:0;transform:scale(1.18)}
+    35%{opacity:.28;transform:scale(1.06)}
+    70%{opacity:.72;transform:scale(1.01)}
+    100%{opacity:1;transform:scale(1)}
+  }
+  #sub{
+    position:fixed;left:50%;top:64%;transform:translateX(-50%);
+    font-size:13px;letter-spacing:.20em;color:rgba(200,240,255,.75);
+    opacity:0;animation:subIn 1.2s ease-out 3.6s both;
+  }
+  #sub small{display:block;text-align:center;font-size:9.5px;letter-spacing:.24em;
+    color:rgba(140,215,255,.42);margin-top:6px}
+  @keyframes subIn{from{opacity:0;letter-spacing:.42em}to{opacity:1;letter-spacing:.20em}}
+  #tip{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+    font-size:10px;letter-spacing:.3em;color:rgba(120,200,240,.3)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="white"></div>
+<div id="sub">贾维斯星云<small>I'M HERE</small></div>
+<div id="tip">WHITE → NEBULA</div>
+<script src="vendor/three.min.js"></script>
+<script src="shape.js"></script>
+<script src="render.js"></script>
+<script>
+(function(){
+  var canvas = document.getElementById('c');
+  var img = new Image();
+  img.onload = function () {
+    var shape = window.NebulaShape.sample(img, { count: 26000, mode: 'luma', lumaThreshold: 0.22 });
+    window.NebulaRender(canvas, shape, {});
+  };
+  img.src = 'assets/whale.png';
+})();
+</script>
+</body>
+</html>

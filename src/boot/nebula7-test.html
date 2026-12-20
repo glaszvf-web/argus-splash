@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Nebula7 · 星云对比单测</title>
+<style>
+  html,body{margin:0;height:100%;background:#03060b;overflow:hidden}
+  #c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+  #hud{position:fixed;left:14px;top:12px;z-index:5;color:#8fd8ff;
+       font:11px/1.7 "Consolas",monospace;letter-spacing:.06em;
+       text-shadow:0 0 8px rgba(80,190,255,.5);pointer-events:none;white-space:pre}
+  #hud b{color:#eaf7ff;font-weight:400}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">Nebula7 加载中…</div>
+
+<script>
+window.__errs = [];
+(function(){
+  var oe = console.error, ow = console.warn;
+  console.error = function(){ try{ window.__errs.push('[E] ' + Array.prototype.join.call(arguments,' ')); }catch(e){}; oe.apply(console, arguments); };
+  console.warn  = function(){ try{ window.__errs.push('[W] ' + Array.prototype.join.call(arguments,' ')); }catch(e){}; ow.apply(console, arguments); };
+  window.addEventListener('error', function(e){ window.__errs.push('[X] ' + (e.message||e.type)); });
+})();
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { Nebula5 } from './render-nebula7.js';
+
+const qs = new URLSearchParams(location.search);
+const canvas = document.getElementById('c');
+const hud = document.getElementById('hud');
+
+// v6 把之前没开放的那几个也开出来：不把它们调得动，
+// 星云就只能靠改源码重载，一轮试一个值，太慢。
+const opts = {};
+['ribbons','radius','camZ','bgStars','seed','bloomStrength','bloomRadius','bloomThreshold','offsetX','offsetY','fibers','segv','dust'].forEach(k => { if (qs.has(k)) opts[k] = parseFloat(qs.get(k)); });
+
+let rt;
+try {
+  rt = Nebula5(canvas, opts);
+} catch (e) {
+  hud.textContent = 'ERROR: ' + ((e && e.stack) || e);
+  window.__nebula7Err = String((e && e.stack) || e);
+  throw e;
+}
+window.__nebula7Rt = rt;
+if (qs.has('dbg')) {
+  // 诊断：CPU 顶点 + 基础材质的线，验证 LineSegments 管线
+  const lg = new THREE.BufferGeometry();
+  const lp = [];
+  for (let i = 0; i < 240; i++) {
+    const a = i * Math.PI * 2 / 240;
+    lp.push(Math.cos(a) * 3.2, Math.sin(a) * 3.2, 0.5);
+  }
+  lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(lp), 3));
+  const lb = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xff4444 }));
+  rt.scene.add(lb);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(2.4, 32, 24),
+    new THREE.MeshBasicMaterial({ color: 0x55aaff, wireframe: true }));
+  rt.scene.add(ball);
+  const box = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.03, 8, 60),
+    new THREE.MeshBasicMaterial({ color: 0xffaa33 }));
+  rt.scene.add(box);
+  hud.textContent += '\nDBG ON  canvas=' + canvas.clientWidth + 'x' + canvas.clientHeight +
+  '  rt=' + rt.renderer.domElement.width + 'x' + rt.renderer.domElement.height +
+  '  camZ=' + rt.camera.position.z.toFixed(2) + '  gl2=' + rt.renderer.capabilities.isWebGL2 + '  calls=' + rt.renderer.info.render.calls + '  tri=' + rt.renderer.info.render.triangles + '  lines=' + rt.renderer.info.render.lines;
+try { rt.renderAt(0.6); } catch(e) { hud.textContent += "  RENDER-ERR:" + e.message; }
+}
+
+let info; try { info = rt.info(); } catch(e) { hud.textContent += "  INFO-ERR:" + e.message; info = {ribbons:"?",seg:0,verts:0,radius:0,bloom:[0,0,0]}; }
+hud.innerHTML =
+  'Nebula7  <b>' + info.ribbons + '</b> 条 × <b>' + info.seg + '</b> 段 = <b>' +
+  info.verts.toLocaleString() + '</b> 顶点\n' +
+  'radius <b>' + info.radius + '</b>   bloom <b>' + info.bloom.join(' / ') + '</b>\n' +
+  '拖动旋转 · 滚轮缩放\n' + (window.__errs.length ? window.__errs.slice(0,6).join('\n') : '(no console errors)');
+
+if (qs.has('p')) {
+  const pr = parseFloat(qs.get('p')) || 0;
+  setTimeout(() => { rt.renderAt(pr); }, 60);
+}
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+

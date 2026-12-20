@@ -1,0 +1,57 @@
+[
+ {
+  "file": "brief_01.mp3",
+  "dur": 5.52,
+  "text": "Aemeath Industries Briefing All divisions report nominal."
+ },
+ {
+  "file": "brief_02.mp3",
+  "dur": 5.14,
+  "text": "arc reactor output stable, coolant loop holding."
+ },
+ {
+  "file": "brief_03.mp3",
+  "dur": 5.57,
+  "text": "Thermal telemetry with intolerance. Core temperature nominal."
+ },
+ {
+  "file": "brief_04.mp3",
+  "dur": 5.14,
+  "text": "Boot sequence complete. All subsystems online."
+ },
+ {
+  "file": "brief_05.mp3",
+  "dur": 5.18,
+  "text": "Proximity skin clear. No hostile signatures."
+ },
+ {
+  "file": "brief_06.mp3",
+  "dur": 4.15,
+  "text": "Heading locked. Course holding steady."
+ },
+ {
+  "file": "brief_07.mp3",
+  "dur": 5.38,
+  "text": "Communications Array Online Signal Strength Optimal"
+ },
+ {
+  "file": "brief_08.mp3",
+  "dur": 5.23,
+  "text": "Workspace link established. Ready on your command."
+ },
+ {
+  "file": "enter.mp3",
+  "dur": 2.47,
+  "text": "Entering workspace."
+ },
+ {
+  "file": "imhere.mp3",
+  "dur": 1.75,
+  "text": "I'm here."
+ },
+ {
+  "file": "miss.mp3",
+  "dur": 1.68,
+  "text": "miss"
+ }
+]

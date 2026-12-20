@@ -1,0 +1,7 @@
+=== jarvis watchdog 2026-11-21T14:30:01.270Z ===
+old pid=2424
+new url=(none)
+new pid=50980
+START FAILED -> 摘插件重试
+plugin removed from profile
+after rollback url=http://127.0.0.1:59797/?token=uIvgLTzgL_MxnCekuIeviGC5hqd9_iSleh8rY3tUZOI

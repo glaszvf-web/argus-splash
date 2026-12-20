@@ -1,0 +1,7 @@
+# dsh-jarvis-splash — DSH bundle patch
+#
+# 把插件挂进当前 profile 的配置树。本插件没有 client 半边（不注册 UI slot），
+# 全部靠宿主侧 tapIndex 注入 iframe 舞台 + 首帧黑幕，所以这里只有 insert 一行。
+- insert:
+    - id: jarvis-splash
+      name: dsh-jarvis-splash

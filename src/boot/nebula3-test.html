@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>NEBULA v3 · 粒子星云自测</title>
+<!--
+  自测页只做一件事：把 render-nebula3.js 单独放到近黑底上看清楚。
+
+  为什么背景取 #04070d：参考片的黑不是纯黑，带一点点冷蓝底，纯 #000 会让
+  加法混合的冷青显得过亮过硬，校色会偏。
+
+  URL 参数（截图时用得上）：
+    ?count=60000   粒子数
+    ?spin=0        关掉自动自转，截图角度才固定
+    ?rotx=0.18&roty=-0.22  初始角度
+    ?cam=3.5       相机距离
+-->
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #04070d;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100vw; height: 100vh;
+    cursor: grab;
+    touch-action: none;
+  }
+  canvas:active { cursor: grabbing; }
+  /* 读数放在左下角，极小极淡：它是给截图取证用的，不该抢星云 */
+  #hud {
+    position: fixed; left: 14px; bottom: 12px;
+    font: 11px/1.7 Consolas, "Cascadia Mono", monospace;
+    letter-spacing: .05em;
+    color: rgba(110, 200, 240, .42);
+    pointer-events: none;
+    user-select: none;
+  }
+  #hud b { color: rgba(143, 232, 255, .78); font-weight: 400; }
+  #err {
+    position: fixed; inset: 0;
+    display: none; align-items: center; justify-content: center;
+    font: 13px/1.8 Consolas, monospace;
+    color: #ff8f8f; text-align: center; padding: 40px;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  NEBULA v3 · <b id="cnt">--</b> pts · <b id="fps">--</b> fps
+  · drag / wheel
+  <br><b id="gpu"></b>
+</div>
+<div id="err"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="render-nebula3.js"></script>
+<script>
+(function () {
+  var canvas = document.getElementById('c');
+  var elCnt = document.getElementById('cnt');
+  var elFps = document.getElementById('fps');
+  var elGpu = document.getElementById('gpu');
+  var elErr = document.getElementById('err');
+
+  var qs = new URLSearchParams(location.search);
+  function num(key, dflt) {
+    var v = parseFloat(qs.get(key));
+    return isFinite(v) ? v : dflt;
+  }
+
+  var opts = {
+    count: Math.round(num('count', 70000)),
+    autoSpin: num('spin', 0.045),
+    rotX: num('rotx', 0.10),
+    rotY: num('roty', -0.26),
+    camZ: num('cam', 3.5),
+    // 自测页把淡入压到 0.15 秒：headless 截图只等几帧，用默认的 0.9 秒
+    // 会拍到一团还没亮起来的东西，看着像"太暗"，其实是没淡完
+    fadeIn: num('fade', 0.02)
+  };
+
+  function boot(contour) {
+    var rt = window.Nebula3(canvas, contour, opts);
+    window.__nebula3 = rt;
+    var meta = rt.info();
+    elCnt.textContent = meta.count;
+
+    // 模块自己在前 60 帧后写 window.__nebulaStats，这里只要轮询显示。
+    // 用轮询而不是回调：截图脚本不会去接页面事件，看得见数字就够了。
+    var hb = setInterval(function () {
+      var s = window.__nebulaStats;
+      if (s) {
+        elCnt.textContent = s.count;
+        elFps.textContent = s.fps;
+        // 同时写进标题：窗口模式下可以直接从任务栏/窗口标题读到实测帧率，
+        // 不用为了看一个数字去做 console 抓包
+        document.title = 'NEBULA v3 · ' + s.count + ' pts · ' + s.fps + ' fps';
+        clearInterval(hb);
+      }
+    }, 120);
+
+    // 暴露一套手动控制，方便在控制台里试能量
+    window.__tryEnergy = function (v) { rt.setEnergy(v); };
+
+    // ?energy=0..1：把语音响度钉在某个值上，用来截图核对"呼吸"幅度。
+    // 靠控制台手动调没法截图取证，所以给个 URL 入口。
+    var en = num('energy', -1);
+    if (en >= 0) {
+      rt.setEnergy(en);
+      setInterval(function () { rt.setEnergy(en); }, 100);
+    }
+    // ?disperse=1：验证进工作台时的散开与淡出
+    if (qs.get('disperse')) {
+      setTimeout(function () { rt.disperse(); }, 600);
+    }
+
+    // ?bench=1：同步跑 60 帧量真实帧时间，结果写在页面上（截图可读）。
+    // 别指望无头浏览器的 rAF 统计 —— 它经常只推进几帧就截图。
+    if (qs.get('bench')) {
+      setTimeout(function () {
+        var b = rt.bench(60);
+        window.__nebulaBench = b;
+        elCnt.textContent = b.count;
+        elFps.textContent = b.fps;
+        elGpu.textContent = String(b.gpu).replace(/^ANGLE \(/, '').replace(/\)$/, '').slice(0, 64)
+          + ' · ' + b.ms + 'ms/frame';
+        // 分辨率和 DPR 一起写进标题：换机器/换屏幕时能对上号，不然帧率数字没有参照
+        var dims = window.innerWidth + 'x' + window.innerHeight + '@' + (window.devicePixelRatio || 1);
+        document.title = 'BENCH ' + b.fps + 'fps · ' + b.ms + 'ms · ' + b.count + 'pts · ' + dims;
+        console.log('[Nebula3 bench] count=' + b.count + ' ms=' + b.ms + ' fps=' + b.fps +
+          ' dims=' + dims + ' gpu=' + b.gpu);
+      }, 400);
+    }
+  }
+
+  fetch('assets/whale-contour.json')
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(boot)
+    .catch(function (e) {
+      // file:// 直接打开时 fetch 会被同源策略拦掉（origin 是 null），
+      // 这里把原因写在页面上，一眼就知道该加 --allow-file-access-from-files
+      elErr.style.display = 'flex';
+      elErr.innerHTML = '轮廓加载失败：' + String(e && e.message || e) +
+        '<br><br>file:// 打开时请给 Chrome 加 ' +
+        '--allow-file-access-from-files<br>或者用本地 http 服务打开这个页面';
+      console.error('[Nebula3 test] contour load failed', e);
+    });
+})();
+</script>
+</body>
+</html>

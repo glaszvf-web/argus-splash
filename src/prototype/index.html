@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>AEMEATH · BOOT</title>
+<style>
+  :root { --cy:#6ee7ff; --ice:#dff6ff; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#04060a;overflow:hidden;color:#cfefff;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;user-select:none}
+  #stage{position:fixed;inset:0;display:grid;place-items:center}
+  #reactor{position:relative;width:40vmin;height:40vmin;display:grid;place-items:center}
+  .ring{position:absolute;border-radius:50%;border:1px solid rgba(110,231,255,.22)}
+  .r1{width:100%;height:100%;animation:spin 26s linear infinite}
+  .r2{width:76%;height:76%;border-color:rgba(110,231,255,.35);animation:spin 18s linear infinite reverse}
+  .r3{width:52%;height:52%;border-color:rgba(110,231,255,.5);animation:spin 12s linear infinite}
+  .r1::before,.r2::before,.r3::before{content:"";position:absolute;inset:-1px;border-radius:50%;
+    border:1px solid transparent;border-top-color:var(--cy);filter:blur(.4px)}
+  .core{position:relative;width:30%;height:30%;filter:drop-shadow(0 0 18px rgba(110,231,255,.9))}
+  .tri{position:absolute;inset:0;clip-path:polygon(50% 0,100% 100%,0 100%);
+    background:linear-gradient(180deg,#eafcff 0%,#6ee7ff 45%,#2f8fff 100%);opacity:.95;
+    animation:pulse 3.2s ease-in-out infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%,100%{opacity:.75}50%{opacity:1}}
+  #brand{position:absolute;bottom:16vh;letter-spacing:.6em;font-size:11px;color:rgba(207,239,255,.45)}
+  #enter{position:absolute;bottom:9vh;display:flex;align-items:center;gap:10px;
+    padding:12px 28px;border:1px solid rgba(110,231,255,.55);border-radius:999px;
+    background:rgba(8,26,40,.55);color:var(--ice);letter-spacing:.28em;font-size:13px;
+    cursor:pointer;transition:.25s}
+  #enter:hover{background:rgba(20,60,90,.8);box-shadow:0 0 24px rgba(110,231,255,.35)}
+  #hint{position:absolute;right:24px;top:20px;font-size:11px;color:rgba(207,239,255,.35);letter-spacing:.2em}
+  #status{position:absolute;bottom:24vh;font-size:12px;color:rgba(110,231,255,.8);letter-spacing:.3em;opacity:0;transition:.3s}
+  .fade{opacity:0;transition:opacity 1.1s ease}
+</style>
+</head>
+<body>
+  <div id="stage">
+    <div id="reactor">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <div class="core"><div class="tri"></div></div>
+    </div>
+    <div id="brand">AEMEATH INDUSTRIES</div>
+    <div id="status">工作台正在启动 ...</div>
+    <button id="enter">ENTER WORKSPACE</button>
+    <div id="hint">ESC 跳过</div>
+  </div>
+<script>
+(function(){
+  var btn = document.getElementById('enter');
+  var status = document.getElementById('status');
+  var body = document.body;
+  var tries = 0;
+
+  // 页面一开就在后台预热：用动画的十几秒把 DSH 的冷启动吃掉
+  setTimeout(function(){
+    fetch('/prewarm', { method: 'POST' }).catch(function(){});
+  }, 400);
+
+  function skip(){ window.close(); }
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') skip();
+  });
+
+  function fail(msg){
+    status.textContent = msg;
+    status.style.cursor = 'pointer';
+    status.addEventListener('click', function(){ location.reload(); });
+  }
+
+  function finish(){
+    status.textContent = '工作台已就绪，正在交接 ...';
+    fetch('/focus', { method: 'POST' }).catch(function(){});
+    body.classList.add('fade');
+    setTimeout(function(){ window.close(); }, 1300);
+  }
+
+  function waitReady(){
+    fetch('/status').then(function(r){ return r.json(); }).then(function(s){
+      if (s.ready) { finish(); return; }
+      tries += 1;
+      if (tries > 90) { fail('等待超时，点这里重试'); return; }
+      status.textContent = '工作台正在启动 ' + tries + ' ...';
+      setTimeout(waitReady, 1000);
+    }).catch(function(){ fail('检查失败，点这里重试'); });
+  }
+
+  btn.addEventListener('click', function(){
+    btn.disabled = true;
+    status.style.opacity = '1';
+    status.textContent = '工作台正在启动 ...';
+    fetch('/prewarm', { method: 'POST' }).catch(function(){});
+    setTimeout(waitReady, 800);
+  });
+})();
+</script>
+</body>
+</html>

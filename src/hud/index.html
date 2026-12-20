@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>AEMEATH VISOR</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;background:#02050a;overflow:hidden;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#cfefff}
+
+  #hud{position:fixed;inset:0}
+  #hud-bg{
+    position:absolute;inset:0;
+    background:url('assets/hud-inner.png') center/cover no-repeat;
+    opacity:.62;
+    mask-image:radial-gradient(ellipse at 50% 58%, #000 62%, transparent 96%);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 58%, #000 62%, transparent 96%);
+    pointer-events:none;
+  }
+
+  /* 外框的弧形舱体感：四角切掉一点 */
+  #frame{
+    position:absolute;inset:18px;
+    border:1px solid rgba(110,231,255,.16);
+    clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  #frame::before,#frame::after{
+    content:"";position:absolute;width:64px;height:1px;background:rgba(120,232,255,.45)
+  }
+  #frame::before{left:-1px;top:-1px}
+  #frame::after{right:-1px;bottom:-1px}
+
+  /* 顶部状态条 */
+  #topbar{
+    position:absolute;left:50%;top:24px;transform:translateX(-50%);
+    display:flex;gap:30px;font:9.5px/1 Consolas,monospace;
+    letter-spacing:.20em;color:rgba(140,215,255,.42)
+  }
+  #topbar b{color:rgba(195,242,255,.76);font-weight:400}
+
+  /* 中央徽记 */
+  #core{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(26vh,26vw);height:min(26vh,26vw);
+    display:grid;place-items:center;
+  }
+  #core svg{width:100%;height:100%;opacity:.72;filter:drop-shadow(0 0 14px rgba(110,231,255,.45))}
+  #core .ring{
+    position:absolute;inset:-18%;border-radius:50%;
+    border:1px solid rgba(110,231,255,.16);
+    animation:spinSlow 24s linear infinite;
+  }
+  #core .ring.r2{inset:-32%;border-color:rgba(110,231,255,.09);animation-duration:38s;animation-direction:reverse}
+  @keyframes spinSlow{to{transform:rotate(360deg)}}
+
+  #prompt{
+    position:absolute;left:50%;top:64%;transform:translateX(-50%);
+    font:11px/1.6 "Segoe UI",sans-serif;letter-spacing:.14em;
+    color:rgba(170,230,255,.5);text-align:center
+  }
+
+  /* 左侧：倾斜仪表 + 战甲线稿 */
+
+  /* 左下轨道雷达盘 */
+  #orbital{position:absolute;left:-40px;bottom:78px;width:340px;height:340px;
+    opacity:.9;pointer-events:none;transform:perspective(700px) rotateX(52deg) rotateZ(-8deg)}
+  #orb-canvas{width:100%;height:100%;display:block}
+  .orb-label{position:absolute;left:50%;top:8px;transform:translateX(-50%);
+    font:8.5px/1 Consolas,monospace;letter-spacing:.22em;color:rgba(140,225,255,.55)}
+
+  /* 顶部刻度尺 */
+  #ruler{position:absolute;left:50%;top:44px;transform:translateX(-50%);
+    width:min(760px,54vw);height:16px;pointer-events:none;
+    mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  #ruler canvas{width:100%;height:100%;display:block}
+
+  #left{position:absolute;left:52px;top:120px;bottom:110px;width:250px;
+    transform:perspective(900px) rotateY(9deg) skewY(-2.6deg);
+    transform-origin:right center;opacity:.9;
+    display:flex;flex-direction:column;gap:14px}
+  #suit{position:relative;width:100%;height:0;flex:0 0 54%;
+    object-fit:contain;object-position:center center;
+    opacity:.9;filter:drop-shadow(0 0 9px rgba(80,200,255,.42)) contrast(1.10) saturate(1.05)}
+  #scanline{
+    position:absolute;left:-4px;right:-4px;height:26px;top:0;
+    background:linear-gradient(180deg, transparent, rgba(120,232,255,.16), transparent);
+    animation:scanSuit 3.4s linear infinite;pointer-events:none
+  }
+  @keyframes scanSuit{0%{top:0}100%{top:62%}}
+
+  .gauge{position:relative;flex:0 0 auto;border:1px solid rgba(110,231,255,.16);padding:10px 12px;
+    background:rgba(8,22,34,.4)}
+  .gauge h4{font:9px/1 Consolas,monospace;letter-spacing:.18em;
+    color:rgba(140,215,255,.5);margin-bottom:8px;font-weight:400}
+  .gauge .bar{height:3px;background:rgba(70,170,240,.16);margin:6px 0;position:relative}
+  .gauge .bar i{position:absolute;left:0;top:0;bottom:0;
+    background:linear-gradient(90deg,rgba(60,160,240,.7),rgba(160,245,255,.9))}
+  .gauge .kv{display:flex;justify-content:space-between;
+    font:9px/1.9 Consolas,monospace;color:rgba(170,230,255,.55)}
+
+  /* 右侧：多层仪表，延伸到画面边缘 */
+  #right{position:absolute;right:0;top:96px;bottom:96px;width:330px;
+    transform:perspective(900px) rotateY(-8deg);
+    transform-origin:left center;opacity:.88}
+  .stack{margin-bottom:14px;padding:10px 16px 10px 18px;
+    border-left:1px solid rgba(110,231,255,.22);
+    background:linear-gradient(90deg, rgba(10,30,46,.42), transparent)}
+  .stack h4{font:9px/1 Consolas,monospace;letter-spacing:.18em;
+    color:rgba(140,215,255,.5);margin-bottom:9px;font-weight:400}
+  .wave{height:26px;width:100%;display:block}
+  .rowbar{display:flex;gap:3px;align-items:flex-end;height:26px}
+  .rowbar i{flex:1;background:linear-gradient(180deg,rgba(150,240,255,.75),rgba(50,140,220,.2))}
+  .kv2{display:flex;justify-content:space-between;
+    font:9px/1.9 Consolas,monospace;color:rgba(170,230,255,.55)}
+
+  /* 底部输入条 */
+  #input{
+    position:absolute;left:50%;bottom:42px;transform:translateX(-50%);
+    width:min(620px,62vw);height:38px;
+    border:1px solid rgba(110,231,255,.20);border-radius:19px;
+    background:rgba(6,18,28,.55);display:flex;align-items:center;
+    padding:0 16px;gap:10px;
+  }
+  #input .dot{width:6px;height:6px;border-radius:50%;background:rgba(120,232,255,.7);
+    box-shadow:0 0 8px rgba(120,232,255,.8)}
+  #input .ph{font-size:11px;letter-spacing:.14em;color:rgba(140,210,245,.4)}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div id="hud-bg"></div>
+  <div id="frame"></div>
+
+  <div id="topbar">
+    <span>AEMEATH / MK · <b>VI</b></span>
+    <span>PWR <b>98.4%</b></span>
+    <span>THRM <b>38.6 C</b></span>
+    <span>LINK <b>READY</b></span>
+  </div>
+
+  <div id="core">
+    <div class="ring"></div>
+    <div class="ring r2"></div>
+    <svg viewBox="0 0 100 100">
+      <polygon points="50,8 86,29 86,71 50,92 14,71 14,29" fill="none"
+               stroke="rgba(120,232,255,.34)" stroke-width=".8"/>
+      <polygon points="50,20 75,34 75,66 50,80 25,66 25,34" fill="none"
+               stroke="rgba(120,232,255,.20)" stroke-width=".6"/>
+      <polygon points="50,30 66,40 66,60 50,70 34,60 34,40" fill="none"
+               stroke="rgba(150,240,255,.42)" stroke-width=".7"/>
+      <g stroke="rgba(170,245,255,.72)" stroke-width="1.3" fill="none">
+        <path d="M50 40 L60 56 L40 56 Z"/>
+      </g>
+      <circle cx="50" cy="50" r="2.4" fill="rgba(210,252,255,.9)"/>
+    </svg>
+  </div>
+
+  <div id="prompt">正在连接工作台<small style="display:block;opacity:.55">CONNECTING TO WORKSPACE</small></div>
+
+  <div id="orbital">
+    <canvas id="orb-canvas" width="360" height="360"></canvas>
+    <div class="orb-label">ORBITAL RANGE</div>
+  </div>
+  <div id="ruler"></div>
+  <div id="left">
+    <img id="suit" src="assets/ironman.png" alt="" />
+    <div id="scanline"></div>
+
+    <div class="gauge">
+      <h4>ARC OUTPUT</h4>
+      <div class="bar"><i style="width:98.4%"></i></div>
+      <div class="kv"><span>POWER</span><span>98.4%</span></div>
+      <div class="bar"><i style="width:76%"></i></div>
+      <div class="kv"><span>COOLANT</span><span>76.0%</span></div>
+      <div class="bar"><i style="width:41%"></i></div>
+      <div class="kv"><span>LOAD</span><span>41.2%</span></div>
+    </div>
+  </div>
+
+  <div id="right">
+    <div class="stack">
+      <h4>ARC POWER / DISTRIBUTION</h4>
+      <div class="rowbar" id="bars1"></div>
+      <div class="kv2"><span>CH1 2.4</span><span>CH2 1.9</span><span>CH3 3.1</span></div>
+    </div>
+    <div class="stack">
+      <h4>COMMS / SPECTRUM</h4>
+      <canvas class="wave" id="w1" width="300" height="26"></canvas>
+      <div class="kv2"><span>RX</span><span>ACTIVE</span><span>TX</span></div>
+    </div>
+    <div class="stack">
+      <h4>THERMAL / OPTICAL FIELD</h4>
+      <div class="rowbar" id="bars2"></div>
+      <div class="kv2"><span>LOOP A</span><span>38.6 C</span><span>NOMINAL</span></div>
+    </div>
+    <div class="stack">
+      <h4>WORKSPACE / LINK DIAGNOSTICS</h4>
+      <div class="kv2"><span>HOST</span><span>LOCAL</span></div>
+      <div class="kv2"><span>CHANNEL</span><span>READY</span></div>
+    </div>
+  </div>
+
+  <div id="input">
+    <span class="dot"></span>
+    <span class="ph">What should we work on?</span>
+  </div>
+</div>
+
+<script>
+(function () {
+
+  // 左下轨道盘：刻度环 + 扫描 + 目标点
+  (function(){
+    var cv = document.getElementById('orb-canvas');
+    if (!cv) return;
+    var ctx = cv.getContext('2d');
+    var W = cv.width, H = cv.height;
+    var cx = W/2, cy = H/2, R = W*0.40;
+    function draw(t) {
+      ctx.clearRect(0,0,W,H);
+      // 外刻度环
+      for (var i=0;i<72;i++){
+        var a = i*Math.PI/36;
+        var r0 = R*(i%6===0?0.88:0.94);
+        ctx.strokeStyle = i%6===0?'rgba(120,225,255,.55)':'rgba(120,225,255,.22)';
+        ctx.beginPath();
+        ctx.moveTo(cx+Math.cos(a)*r0, cy+Math.sin(a)*r0);
+        ctx.lineTo(cx+Math.cos(a)*R, cy+Math.sin(a)*R);
+        ctx.stroke();
+      }
+      // 三个同心环
+      ctx.strokeStyle='rgba(79,212,255,.22)';
+      for (var k=1;k<=3;k++){
+        ctx.beginPath(); ctx.arc(cx,cy,R*k/3.4,0,Math.PI*2); ctx.stroke();
+      }
+      // 扫描扇
+      ctx.save(); ctx.translate(cx,cy); ctx.rotate(t*0.7);
+      var g=ctx.createLinearGradient(0,0,R,0);
+      g.addColorStop(0,'rgba(120,232,255,.35)');
+      g.addColorStop(1,'rgba(120,232,255,0)');
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,R,-0.55,0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(170,245,255,.8)';
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(R,0); ctx.stroke();
+      ctx.restore();
+      // 目标点
+      var tg=[[0.7,1.4],[2.1,2.4],[3.4,0.9],[4.8,2.0],[5.6,1.2]];
+      for (var j=0;j<tg.length;j++){
+        var aa=tg[j][0]+t*0.04, rr=R*(tg[j][1]/3.2);
+        var p=0.4+0.6*Math.abs(Math.sin(t*1.5+j));
+        ctx.fillStyle='rgba(200,250,255,'+p+')';
+        ctx.beginPath(); ctx.arc(cx+Math.cos(aa)*rr, cy+Math.sin(aa)*rr, 2.4,0,Math.PI*2); ctx.fill();
+      }
+      ctx.fillStyle='rgba(170,245,255,.9)';
+      ctx.beginPath(); ctx.arc(cx,cy,2.6,0,Math.PI*2); ctx.fill();
+      requestAnimationFrame(function(n){ draw(n/1000); });
+    }
+    requestAnimationFrame(function(n){ draw(n/1000); });
+  })();
+
+  // 顶部刻度尺
+  (function(){
+    var host = document.getElementById('ruler');
+    if (!host) return;
+    var cv = document.createElement('canvas');
+    var w = host.clientWidth || 700, h = 16;
+    cv.width = w * 2; cv.height = h * 2;
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    host.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    ctx.scale(2,2);
+    var n = 56;
+    for (var i=0;i<n;i++){
+      var x = (w/(n-1))*i;
+      var big = i%7===0;
+      ctx.strokeStyle = big ? 'rgba(150,235,255,.65)' : 'rgba(120,200,240,.25)';
+      ctx.beginPath();
+      ctx.moveTo(x, h);
+      ctx.lineTo(x, h - (big?9:4));
+      ctx.stroke();
+    }
+  })();
+
+  // 右栏柱状
+  function fill(id, n, base) {
+    var host = document.getElementById(id);
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement('i');
+      var h = (base + Math.random() * 40);
+      b.style.height = h + '%';
+      b.style.animation = 'none';
+      host.appendChild(b);
+      (function (el, idx) {
+        setInterval(function () {
+          el.style.height = (30 + Math.random() * 70) + '%';
+        }, 380 + idx * 40);
+      })(b, i);
+    }
+  }
+  fill('bars1', 18, 20);
+  fill('bars2', 22, 15);
+
+  // 波形
+  var w1 = document.getElementById('w1');
+  var c1 = w1.getContext('2d');
+  var t0 = performance.now();
+  function drawWave(now) {
+    var t = (now - t0) / 1000;
+    var w = w1.width, h = w1.height;
+    c1.clearRect(0, 0, w, h);
+    c1.beginPath();
+    for (var x = 0; x <= w; x += 2) {
+      var y = h / 2 + Math.sin(x * 0.035 - t * 2.4) * h * 0.30 +
+              Math.sin(x * 0.09 + t * 1.1) * h * 0.12;
+      if (x === 0) c1.moveTo(x, y); else c1.lineTo(x, y);
+    }
+    c1.strokeStyle = 'rgba(120,232,255,.62)';
+    c1.lineWidth = 1.2;
+    c1.stroke();
+    requestAnimationFrame(drawWave);
+  }
+  requestAnimationFrame(drawWave);
+})();
+</script>
+</body>
+</html>

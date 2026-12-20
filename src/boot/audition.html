@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>语音试听 · AEMEATH</title>
+<style>
+  body{background:#04070c;color:#cfefff;font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    padding:40px;margin:0}
+  h1{font-size:15px;letter-spacing:.3em;color:rgba(150,230,255,.7);margin:0 0 8px}
+  p.hint{font-size:11px;color:rgba(140,210,240,.45);margin:0 0 28px}
+  .row{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:12px;
+    border:1px solid rgba(110,231,255,.18);border-radius:4px;
+    background:linear-gradient(120deg, rgba(10,30,46,.5), rgba(6,16,26,.2))}
+  .name{width:180px;font-size:12px;letter-spacing:.14em;color:rgba(205,242,255,.85)}
+  .meta{width:190px;font-size:10px;color:rgba(140,210,245,.42);letter-spacing:.1em}
+  audio{height:34px}
+</style>
+</head>
+<body>
+<h1>AEMEATH 语音试听</h1>
+<p class="hint">同一句 I'm here.，不同嗓子与语速 —— 挑一个最像的，告诉我编号</p>
+<div id="list"></div>
+<script>
+var ITEMS = [
+  { file: 'ryan_norm.mp3',   name: 'A · Ryan',   meta: 'en-GB 男声 / 原速' },
+  { file: 'ryan_slow.mp3',   name: 'B · Ryan',   meta: 'en-GB 男声 / -8% 慢' },
+  { file: 'thomas_norm.mp3', name: 'C · Thomas', meta: 'en-GB 男声 / 原速' },
+  { file: 'thomas_slow.mp3', name: 'D · Thomas', meta: 'en-GB 男声 / -6% 慢' },
+  { file: 'libby_norm.mp3',  name: 'E · Libby',  meta: 'en-GB 女声 / 原速' },
+  { file: 'sonia_norm.mp3',  name: 'F · Sonia',  meta: 'en-GB 女声 / -4%' }
+];
+var host = document.getElementById('list');
+ITEMS.forEach(function (it) {
+  var row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = '<div class="name">' + it.name + '</div>' +
+    '<div class="meta">' + it.meta + '</div>' +
+    '<audio controls preload="metadata" src="assets/voice/audition/' + it.file + '"></audio>';
+  host.appendChild(row);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>PANELS V2</title>
+<link rel="stylesheet" href="holo-v2.css" />
+<style>
+  html,body{width:100%;height:100%;background:#02060b;overflow:hidden;margin:0;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+  #stage{position:fixed;inset:0}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="holo-v2.js"></script>
+<script>
+(function () {
+  var W = window.innerWidth, H = window.innerHeight;
+  var stage = document.getElementById('stage');
+  var defs = [
+    { no:'01', title:'AEMEATH BRIEFING', tag:'LAB BRIEF', kind:'line',
+      w:330, h:168, x:40, y:60, footL:'STANDBY', footR:'NOMINAL' },
+    { no:'02', title:'ARC REACTOR', tag:'SECTION A-A', kind:'meter',
+      w:300, h:150, x:40, y:250, value:'98.4', unit:'PERCENT', footL:'COIL ARRAY 09/09', footR:'STABLE' },
+    { no:'03', title:'THERMAL', tag:'COOLANT', kind:'table',
+      w:300, h:180, x:40, y:420, footL:'LOOP A / COOLANT', footR:'NOMINAL' },
+    { no:'04', title:'BOOT LOG', tag:'EVENT TRACE', kind:'bars',
+      w:300, h:150, x:40, y:620, footL:'AEMEATH EVENT BUFFER', footR:'04 REC' },
+
+    { no:'05', title:'PROXIMITY', tag:'RADAR / TRACKING', kind:'radar',
+      w:320, h:240, x:W-360, y:60, footL:'02 ECHOES TRACKED', footR:'SCAN ACTIVE' },
+    { no:'06', title:'COMMS', tag:'SPECTRUM', kind:'line',
+      w:320, h:160, x:W-360, y:320, footL:'CH 01 / OPTICAL', footR:'22%' },
+    { no:'07', title:'HEADING', tag:'REFERENCE', kind:'meter',
+      w:320, h:150, x:W-360, y:500, value:'042', unit:'DEG', footL:'N / 000', footR:'E / 090' },
+    { no:'08', title:'WORKSPACE LINK', tag:'DIAGNOSTICS', kind:'table',
+      w:320, h:160, x:W-360, y:670, footL:'OPTICAL BUS', footR:'SYNC' }
+  ];
+  defs.forEach(function (d) { stage.appendChild(window.Holo2.create(d.kind, d)); });
+})();
+</script>
+</body>
+</html>

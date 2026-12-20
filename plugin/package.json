@@ -1,0 +1,34 @@
+{
+  "name": "dsh-jarvis-splash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AEMEATH 三阶段开屏（DSH 插件版）：同源 iframe 舞台 + 首帧纯 CSS 黑幕，演完撤遮罩露出真界面",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "web",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "jarvis",
+    "splash",
+    "boot"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,203 @@
+/* AEMEATH-ORIGIN · Aemeath 自产资产（AEMEATH 开屏插件 · 通用宿主版）· 2026-11-21 */
+/* AEMEATH 视觉与合成层收口：只在既有场景上修正，不改变 DSH 交接目标。 */
+:root {
+  --j-bg: #010307;
+  --j-panel: rgba(4, 20, 35, .72);
+  --j-cyan: #83e9ff;
+  --j-blue: #3b9ee8;
+  --j-white: #e5fbff;
+  --j-muted: rgba(142, 208, 238, .58);
+  --j-line: rgba(116, 222, 255, .34);
+  --j-ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+html, body { background: var(--j-bg); }
+body { font-family: "Bahnschrift", "Microsoft YaHei", sans-serif; }
+
+/* 四角应是真实可见的舱体边界。 */
+.corner { position: absolute; z-index: 15; pointer-events: none; width: 42px; height: 42px; }
+.corner.tl { left: 26px; top: 22px; }
+.corner.tr { right: 26px; top: 22px; transform: scaleX(-1); }
+.corner.bl { left: 26px; bottom: 22px; transform: scaleY(-1); }
+.corner.br { right: 26px; bottom: 22px; transform: scale(-1); }
+.corner::before, .corner::after { content: ""; position: absolute; background: rgba(133, 229, 255, .46); }
+.corner::before { left: 0; top: 0; width: 100%; height: 1px; }
+.corner::after { left: 0; top: 0; width: 1px; height: 100%; }
+
+/* 不在视频与 WebGL 外面再叠每帧重算的滤镜。 */
+#reactor-vid { filter: none !important; }
+#nebula-canvas { filter: none !important; }
+#nebula-canvas.on { animation: none; transform: none; }
+#grain { opacity: .028; animation: none; }
+#scanlines { opacity: .55; }
+#sweep { display: none; }
+
+#brand {
+  bottom: 32px;
+  min-width: 330px;
+  padding: 11px 40px 10px;
+  border-top: 1px solid rgba(145, 231, 255, .38);
+  border-bottom: 1px solid rgba(145, 231, 255, .18);
+  background: linear-gradient(90deg, transparent, rgba(15, 55, 85, .48) 22%, rgba(15, 55, 85, .48) 78%, transparent);
+  font-family: "Bahnschrift", "Consolas", sans-serif;
+  font-size: 17px;
+  font-style: italic;
+  text-align: center;
+  text-shadow: 0 0 14px rgba(91, 197, 255, .52);
+}
+#brand::before, #brand::after {
+  content: ""; position: absolute; top: -4px; width: 46px; height: 4px;
+  background: linear-gradient(90deg, transparent, rgba(167, 239, 255, .75));
+}
+#brand::before { left: 18px; }
+#brand::after { right: 18px; transform: scaleX(-1); }
+
+/* 电子屏：静态玻璃光，不再给八块屏逐个跑 brightness 动画。
+   底色与边框交给 panel-v3.css 的 .p3-c1 ~ .p3-c8（每块屏一套色系），
+   这里不再二次覆写，否则八块又会被压回同一种蓝。
+   外发光从 filter: drop-shadow 改成 .p3-shell 的 box-shadow：
+   filter 每帧都要给整块 8 个元素单独建离屏图层，八块全亮时叠加星云，
+   单帧能拖到几十秒 —— 这就是导出在 40 秒处走不动的原因。 */
+.p3 { will-change: auto; }
+.p3-shell { box-shadow: 0 0 10px rgba(76, 183, 255, .22); }
+.p3-shell::after { opacity: .58; }
+.p3:focus-visible { outline: 2px solid var(--j-white); outline-offset: 4px; }
+
+#statusbar { font-family: "Consolas", monospace; color: rgba(155, 219, 248, .58); }
+#sub { top: 80%; transition: opacity .24s ease-out; min-width: 320px; }
+#sub .zh { font-size: 16px; font-weight: 300; letter-spacing: .14em; color: rgba(220, 247, 255, .90); }
+#sub .en { font-family: "Consolas", monospace; font-size: 10px; letter-spacing: .20em; color: rgba(155, 215, 244, .58); }
+#sub .en::before { content: "•"; margin-right: 9px; color: var(--j-cyan); }
+
+/* 入口采用参考片的发光文字和细线，不再是一颗网页胶囊按钮。 */
+#enter {
+  bottom: 52px; min-width: 310px; min-height: 48px; justify-content: center;
+  padding: 12px 42px; border: 0; border-radius: 0;
+  background: linear-gradient(90deg, transparent, rgba(8, 34, 54, .54), transparent);
+  color: rgba(222, 251, 255, .94); font-family: "Bahnschrift", "Consolas", sans-serif;
+  font-size: 12px; letter-spacing: .28em; text-shadow: 0 0 12px rgba(116, 225, 255, .65);
+}
+#enter::before, #enter::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(135, 231, 255, .58) 30%, rgba(135, 231, 255, .58) 70%, transparent);
+}
+#enter::before { top: 0; }
+#enter::after { bottom: 0; }
+#enter:hover { background: linear-gradient(90deg, transparent, rgba(17, 67, 101, .72), transparent); box-shadow: none; }
+#enter:focus-visible { outline: 1px solid var(--j-white); outline-offset: 5px; }
+#enter .ico { width: 24px; height: 24px; border-radius: 0; background: linear-gradient(135deg, #e6fbff, #74dfff); -webkit-mask: url("assets/dsh-mark.png") center / contain no-repeat; mask: url("assets/dsh-mark.png") center / contain no-repeat; box-shadow: 0 0 10px rgba(116, 223, 255, .35); }
+
+/* HUD：把中央辐射线撤掉，视觉密度由真实仪表承担。 */
+#hud-layer { background: radial-gradient(ellipse at 48% 46%, #0a1725 0%, #030812 56%, #010307 100%); }
+#hud-layer #hud-bg { opacity: .16; filter: brightness(.36) contrast(1.16) saturate(.60) blur(1.2px); }
+#hud-layer #hud-web { display: none; }
+#hud-layer #frame { inset: 22px; border-color: rgba(108, 213, 255, .24); }
+#hud-layer #topbar { top: 30px; font-size: 11px; color: rgba(139, 211, 242, .58); }
+#hud-layer #topbar .visor { font-size: 14px; letter-spacing: .30em; }
+#hud-layer #ruler { top: 64px; width: min(810px, 55vw); }
+
+#hud-layer #left {
+  left: 54px; top: 116px; bottom: 194px; width: 282px; gap: 12px;
+  transform: perspective(1000px) rotateY(6deg) skewY(-1.2deg);
+  opacity: .96;
+}
+#hud-layer #suit { flex-basis: 61%; object-position: center top; opacity: 1; filter: drop-shadow(0 0 10px rgba(90, 205, 255, .68)) contrast(1.08) saturate(.92); }
+#hud-layer #scanline { height: 18px; opacity: .64; animation-duration: 4.6s; }
+#hud-layer .gauge { background: rgba(5, 24, 40, .80); border-color: rgba(121, 222, 255, .48); box-shadow: inset 0 0 22px rgba(45, 144, 220, .20); }
+
+#hud-layer #right {
+  right: 34px; top: 112px; bottom: 126px; width: 360px;
+  display: grid; grid-template-rows: 1.04fr .78fr .88fr .78fr 1.22fr;
+  gap: 13px; transform: perspective(1100px) rotateY(-3deg); opacity: .98;
+}
+#hud-layer #right .stack:nth-child(3),
+#hud-layer #right .stack:nth-child(7) { display: none; }
+#hud-layer #right .stack {
+  min-height: 0; margin: 0; padding: 25px 14px 12px;
+  background: linear-gradient(145deg, rgba(9, 39, 63, .86), rgba(3, 15, 27, .68));
+  border-color: rgba(128, 224, 255, .56);
+  box-shadow: inset 0 1px 0 rgba(201, 249, 255, .24), inset 0 0 24px rgba(43, 141, 214, .13);
+  backdrop-filter: none;
+}
+#hud-layer #right .stack::after { width: 46px; height: 5px; opacity: .58; }
+#hud-layer #right .stack h4 { top: 8px; font-size: 10px; color: rgba(207, 247, 255, .90); }
+#hud-layer .dial-wrap { top: 30px; right: 16px; }
+#hud-layer .dial { width: 46px; height: 46px; }
+#hud-layer .dial b { top: 15px; }
+#hud-layer .meter-rows { padding-top: 5px; }
+#hud-layer .wave { height: 31px; }
+#hud-layer .terrain { height: 52px; }
+#hud-layer .mini-table { gap: 5px; }
+#hud-layer .kv2 { font-size: 9px; line-height: 1.65; }
+
+#hud-layer #right .stack { position: relative; }
+#hud-layer #right .stack > .hp-layer { position: absolute; inset: 8px 10px 10px; width: calc(100% - 20px); height: calc(100% - 18px); z-index: 0; pointer-events: none; opacity: .82; }
+#hud-layer #right .stack > h4, #hud-layer #right .stack > .dial-wrap { z-index: 4; }
+#hud-layer #right .stack > .meter-rows, #hud-layer #right .stack > .wave, #hud-layer #right .stack > .mini-table, #hud-layer #right .stack > .phase, #hud-layer #right .stack > .terrain, #hud-layer #right .stack > .kv2 { position: relative; z-index: 2; }
+.hp-chip, .hp-tag { position: absolute; right: 8px; z-index: 5; font: 7px/1 Consolas, monospace; letter-spacing: .14em; color: rgba(178, 235, 255, .54); }
+.hp-chip { top: 7px; }
+.hp-tag { bottom: 5px; color: rgba(255, 207, 133, .72); }
+#hud-layer #right .stack h4 { padding-right: 52px; }
+
+#hud-layer #orbital { left: -72px; bottom: -92px; width: 520px; height: 520px; opacity: .90; transform: perspective(850px) rotateX(32deg) rotateZ(-7deg); }
+#hud-layer .subsys { padding: 8px 0 0 12px; background: linear-gradient(90deg, rgba(3, 16, 27, .68), transparent); }
+#hud-layer .subsys h4 { font-size: 9px; color: rgba(150, 228, 255, .72); }
+
+/* 主刻度与粒子画在同一张 canvas；旧 CSS 圆环全部撤掉。 */
+#hud-layer #core { width: min(50vh, 50vw); height: min(50vh, 50vw); }
+#hud-layer #core::before { content: ""; position: absolute; inset: -18%; border-radius: 50%; background: radial-gradient(circle, rgba(70, 180, 255, .17), rgba(25, 105, 205, .065) 54%, transparent 74%); }
+/* 参考 D 的“工作区不是黑底”：一层极淡玻璃地面反射，让粒子系统站在场景里。 */
+#hud-layer #core::after {
+  content: ""; position: absolute; left: -34%; right: -34%; bottom: -48%; height: 58%;
+  background:
+    radial-gradient(ellipse at 50% 8%, rgba(82, 185, 255, .20), rgba(18, 78, 135, .07) 46%, transparent 74%),
+    repeating-linear-gradient(90deg, rgba(112, 216, 255, .16) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(0deg, rgba(112, 216, 255, .10) 0 1px, transparent 1px 28px);
+  transform: perspective(620px) rotateX(64deg);
+  transform-origin: 50% 0;
+  opacity: .24;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 92%);
+  mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 92%);
+  pointer-events: none;
+}
+#hud-layer #core .ring, #hud-layer #core > svg { display: none; }
+#hud-layer #core-sweep { opacity: .32; }
+#core-p { width: min(50vh, 50vw); height: min(50vh, 50vw); margin-left: calc(min(50vh, 50vw) / -2); margin-top: calc(min(50vh, 50vw) / -2); }
+#hud-layer #core-mark { display: none; }
+#dsh-target { position: fixed; left: 42px; top: 34px; width: 32px; height: 32px; z-index: 46; opacity: 0; pointer-events: none; background: linear-gradient(135deg, #ecfdff, #73e5ff); -webkit-mask: url("assets/dsh-mark.png") center / contain no-repeat; mask: url("assets/dsh-mark.png") center / contain no-repeat; filter: drop-shadow(0 0 12px rgba(115, 229, 255, .95)); transition: opacity .2s linear; }
+#hud-layer #prompt { top: 73%; color: rgba(151, 218, 245, .62); }
+#hud-layer #hud-foot { bottom: 34px; }
+#hud-layer #hud-foot .t { font-size: 14px; color: rgba(177, 235, 255, .72); }
+#hud-layer #input { bottom: 70px; height: 34px; opacity: .54; border-radius: 2px; }
+
+#hud-layer.on #right .stack { animation: hudPanelIn .72s var(--j-ease) both; }
+#hud-layer.on #right .stack:nth-child(1) { animation-delay: .08s; }
+#hud-layer.on #right .stack:nth-child(2) { animation-delay: .16s; }
+#hud-layer.on #right .stack:nth-child(4) { animation-delay: .24s; }
+#hud-layer.on #right .stack:nth-child(5) { animation-delay: .32s; }
+#hud-layer.on #right .stack:nth-child(6) { animation-delay: .40s; }
+@keyframes hudPanelIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+
+#handoff-status {
+  position: fixed; left: 50%; bottom: 124px; transform: translateX(-50%); z-index: 60;
+  display: none; min-width: 330px; padding: 14px 20px; text-align: center;
+  color: rgba(201, 241, 255, .86); background: rgba(3, 17, 29, .92);
+  border: 1px solid rgba(117, 217, 255, .38); font-size: 12px; letter-spacing: .10em;
+}
+#handoff-status.on { display: block; }
+#handoff-status button { margin-left: 14px; min-height: 36px; padding: 0 16px; border: 1px solid rgba(142, 228, 255, .58); background: rgba(19, 67, 98, .72); color: #e5fbff; cursor: pointer; }
+#handoff-status button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+
+@media (max-width: 1100px), (max-height: 700px) {
+  #hud-layer #left { left: 28px; width: 230px; }
+  #hud-layer #right { right: 24px; width: 310px; top: 96px; bottom: 100px; gap: 8px; }
+  #hud-layer #right .stack { padding-left: 10px; padding-right: 10px; }
+  #hud-layer #hud-foot .d { display: none; }
+  #brand { bottom: 20px; transform: translateX(-50%) scale(.84); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #grain, #hud-layer #scanline, #core-p, #hud-layer #core-sweep { animation: none !important; }
+  #hud-layer.on #right .stack { animation: none; }
+  #reactor-scene, #sub, #hud-layer { transition-duration: .01ms; }
+}

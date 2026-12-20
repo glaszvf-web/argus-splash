@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>AEMEATH VISOR</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;background:#02050a;overflow:hidden;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#cfefff}
+
+  #hud{position:fixed;inset:0}
+
+  /* 外框的弧形舱体感：四角切掉一点 */
+  #frame{
+    position:absolute;inset:18px;
+    border:1px solid rgba(110,231,255,.16);
+    clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  #frame::before,#frame::after{
+    content:"";position:absolute;width:64px;height:1px;background:rgba(120,232,255,.45)
+  }
+  #frame::before{left:-1px;top:-1px}
+  #frame::after{right:-1px;bottom:-1px}
+
+  /* 顶部状态条 */
+  #topbar{
+    position:absolute;left:50%;top:24px;transform:translateX(-50%);
+    display:flex;gap:30px;font:9.5px/1 Consolas,monospace;
+    letter-spacing:.20em;color:rgba(140,215,255,.42)
+  }
+  #topbar b{color:rgba(195,242,255,.76);font-weight:400}
+
+  /* 中央徽记 */
+  #core{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(26vh,26vw);height:min(26vh,26vw);
+    display:grid;place-items:center;
+  }
+  #core svg{width:100%;height:100%;opacity:.72;filter:drop-shadow(0 0 14px rgba(110,231,255,.45))}
+  #core .ring{
+    position:absolute;inset:-18%;border-radius:50%;
+    border:1px solid rgba(110,231,255,.16);
+    animation:spinSlow 24s linear infinite;
+  }
+  #core .ring.r2{inset:-32%;border-color:rgba(110,231,255,.09);animation-duration:38s;animation-direction:reverse}
+  @keyframes spinSlow{to{transform:rotate(360deg)}}
+
+  #prompt{
+    position:absolute;left:50%;top:64%;transform:translateX(-50%);
+    font:11px/1.6 "Segoe UI",sans-serif;letter-spacing:.14em;
+    color:rgba(170,230,255,.5);text-align:center
+  }
+
+  /* 左侧：倾斜仪表 + 战甲线稿 */
+  #left{position:absolute;left:52px;top:120px;bottom:110px;width:250px;
+    transform:perspective(900px) rotateY(9deg) skewY(-2.6deg);
+    transform-origin:right center;opacity:.9}
+  #suit{position:absolute;left:0;top:0;width:100%;height:58%;overflow:hidden;
+    opacity:.55;filter:drop-shadow(0 0 6px rgba(90,200,255,.35))}
+  #suit path,#suit line,#suit circle{fill:none;stroke:rgba(120,225,255,.55);stroke-width:1}
+  #scanline{
+    position:absolute;left:-4px;right:-4px;height:26px;top:0;
+    background:linear-gradient(180deg, transparent, rgba(120,232,255,.16), transparent);
+    animation:scanSuit 3.4s linear infinite;pointer-events:none
+  }
+  @keyframes scanSuit{0%{top:0}100%{top:62%}}
+
+  .gauge{margin-top:12px;border:1px solid rgba(110,231,255,.16);padding:10px 12px;
+    background:rgba(8,22,34,.4)}
+  .gauge h4{font:9px/1 Consolas,monospace;letter-spacing:.18em;
+    color:rgba(140,215,255,.5);margin-bottom:8px;font-weight:400}
+  .gauge .bar{height:3px;background:rgba(70,170,240,.16);margin:6px 0;position:relative}
+  .gauge .bar i{position:absolute;left:0;top:0;bottom:0;
+    background:linear-gradient(90deg,rgba(60,160,240,.7),rgba(160,245,255,.9))}
+  .gauge .kv{display:flex;justify-content:space-between;
+    font:9px/1.9 Consolas,monospace;color:rgba(170,230,255,.55)}
+
+  /* 右侧：多层仪表，延伸到画面边缘 */
+  #right{position:absolute;right:0;top:96px;bottom:96px;width:330px;
+    transform:perspective(900px) rotateY(-8deg);
+    transform-origin:left center;opacity:.88}
+  .stack{margin-bottom:14px;padding:10px 16px 10px 18px;
+    border-left:1px solid rgba(110,231,255,.22);
+    background:linear-gradient(90deg, rgba(10,30,46,.42), transparent)}
+  .stack h4{font:9px/1 Consolas,monospace;letter-spacing:.18em;
+    color:rgba(140,215,255,.5);margin-bottom:9px;font-weight:400}
+  .wave{height:26px;width:100%;display:block}
+  .rowbar{display:flex;gap:3px;align-items:flex-end;height:26px}
+  .rowbar i{flex:1;background:linear-gradient(180deg,rgba(150,240,255,.75),rgba(50,140,220,.2))}
+  .kv2{display:flex;justify-content:space-between;
+    font:9px/1.9 Consolas,monospace;color:rgba(170,230,255,.55)}
+
+  /* 底部输入条 */
+  #input{
+    position:absolute;left:50%;bottom:42px;transform:translateX(-50%);
+    width:min(620px,62vw);height:38px;
+    border:1px solid rgba(110,231,255,.20);border-radius:19px;
+    background:rgba(6,18,28,.55);display:flex;align-items:center;
+    padding:0 16px;gap:10px;
+  }
+  #input .dot{width:6px;height:6px;border-radius:50%;background:rgba(120,232,255,.7);
+    box-shadow:0 0 8px rgba(120,232,255,.8)}
+  #input .ph{font-size:11px;letter-spacing:.14em;color:rgba(140,210,245,.4)}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div id="frame"></div>
+
+  <div id="topbar">
+    <span>AEMEATH / MK · <b>VI</b></span>
+    <span>PWR <b>98.4%</b></span>
+    <span>THRM <b>38.6 C</b></span>
+    <span>LINK <b>READY</b></span>
+  </div>
+
+  <div id="core">
+    <div class="ring"></div>
+    <div class="ring r2"></div>
+    <svg viewBox="0 0 100 100">
+      <polygon points="50,8 86,29 86,71 50,92 14,71 14,29" fill="none"
+               stroke="rgba(120,232,255,.34)" stroke-width=".8"/>
+      <polygon points="50,20 75,34 75,66 50,80 25,66 25,34" fill="none"
+               stroke="rgba(120,232,255,.20)" stroke-width=".6"/>
+      <polygon points="50,30 66,40 66,60 50,70 34,60 34,40" fill="none"
+               stroke="rgba(150,240,255,.42)" stroke-width=".7"/>
+      <g stroke="rgba(170,245,255,.72)" stroke-width="1.3" fill="none">
+        <path d="M50 40 L60 56 L40 56 Z"/>
+      </g>
+      <circle cx="50" cy="50" r="2.4" fill="rgba(210,252,255,.9)"/>
+    </svg>
+  </div>
+
+  <div id="prompt">正在连接工作台<small style="display:block;opacity:.55">CONNECTING TO WORKSPACE</small></div>
+
+  <div id="left">
+    <svg id="suit" viewBox="0 0 200 300" preserveAspectRatio="xMidYMin meet">
+      <!-- 头盔 -->
+      <path d="M100 14 q27 0 29 31 q1 24 -11 33 l-36 0 q-12 -9 -11 -33 q2 -31 29 -31 z"/>
+      <!-- 眼缝 -->
+      <path d="M80 44 l15 6 l0 5 l-15 -4 z"/>
+      <path d="M120 44 l-15 6 l0 5 l15 -4 z"/>
+      <!-- 下颌 -->
+      <path d="M90 76 l10 9 l10 -9"/>
+      <!-- 颈 -->
+      <path d="M89 82 l0 9"/>
+      <path d="M111 82 l0 9"/>
+      <!-- 肩甲 -->
+      <path d="M88 91 q-36 3 -55 27 l-13 38"/>
+      <path d="M112 91 q36 3 55 27 l13 38"/>
+      <!-- 胸甲 -->
+      <path d="M70 95 l30 13 l30 -13 l7 48 l-37 21 l-37 -21 z"/>
+      <!-- 反应堆三角 -->
+      <path d="M100 114 l15 26 l-30 0 z"/>
+      <circle cx="100" cy="126" r="7"/>
+      <!-- 腹甲 -->
+      <path d="M71 168 l0 42"/>
+      <path d="M129 168 l0 42"/>
+      <path d="M75 176 l50 0"/>
+      <path d="M75 190 l50 0"/>
+      <path d="M75 204 l50 0"/>
+    </svg>
+    <div id="scanline"></div>
+
+    <div class="gauge" style="margin-top:calc(62% + 16px)">
+      <h4>ARC OUTPUT</h4>
+      <div class="bar"><i style="width:98.4%"></i></div>
+      <div class="kv"><span>POWER</span><span>98.4%</span></div>
+      <div class="bar"><i style="width:76%"></i></div>
+      <div class="kv"><span>COOLANT</span><span>76.0%</span></div>
+      <div class="bar"><i style="width:41%"></i></div>
+      <div class="kv"><span>LOAD</span><span>41.2%</span></div>
+    </div>
+  </div>
+
+  <div id="right">
+    <div class="stack">
+      <h4>ARC POWER / DISTRIBUTION</h4>
+      <div class="rowbar" id="bars1"></div>
+      <div class="kv2"><span>CH1 2.4</span><span>CH2 1.9</span><span>CH3 3.1</span></div>
+    </div>
+    <div class="stack">
+      <h4>COMMS / SPECTRUM</h4>
+      <canvas class="wave" id="w1" width="300" height="26"></canvas>
+      <div class="kv2"><span>RX</span><span>ACTIVE</span><span>TX</span></div>
+    </div>
+    <div class="stack">
+      <h4>THERMAL / OPTICAL FIELD</h4>
+      <div class="rowbar" id="bars2"></div>
+      <div class="kv2"><span>LOOP A</span><span>38.6 C</span><span>NOMINAL</span></div>
+    </div>
+    <div class="stack">
+      <h4>WORKSPACE / LINK DIAGNOSTICS</h4>
+      <div class="kv2"><span>HOST</span><span>LOCAL</span></div>
+      <div class="kv2"><span>CHANNEL</span><span>READY</span></div>
+    </div>
+  </div>
+
+  <div id="input">
+    <span class="dot"></span>
+    <span class="ph">What should we work on?</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  // 右栏柱状
+  function fill(id, n, base) {
+    var host = document.getElementById(id);
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement('i');
+      var h = (base + Math.random() * 40);
+      b.style.height = h + '%';
+      b.style.animation = 'none';
+      host.appendChild(b);
+      (function (el, idx) {
+        setInterval(function () {
+          el.style.height = (30 + Math.random() * 70) + '%';
+        }, 380 + idx * 40);
+      })(b, i);
+    }
+  }
+  fill('bars1', 18, 20);
+  fill('bars2', 22, 15);
+
+  // 波形
+  var w1 = document.getElementById('w1');
+  var c1 = w1.getContext('2d');
+  var t0 = performance.now();
+  function drawWave(now) {
+    var t = (now - t0) / 1000;
+    var w = w1.width, h = w1.height;
+    c1.clearRect(0, 0, w, h);
+    c1.beginPath();
+    for (var x = 0; x <= w; x += 2) {
+      var y = h / 2 + Math.sin(x * 0.035 - t * 2.4) * h * 0.30 +
+              Math.sin(x * 0.09 + t * 1.1) * h * 0.12;
+      if (x === 0) c1.moveTo(x, y); else c1.lineTo(x, y);
+    }
+    c1.strokeStyle = 'rgba(120,232,255,.62)';
+    c1.lineWidth = 1.2;
+    c1.stroke();
+    requestAnimationFrame(drawWave);
+  }
+  requestAnimationFrame(drawWave);
+})();
+</script>
+</body>
+</html>

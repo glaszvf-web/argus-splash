@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AEMEATH · NEBULA</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;background:#020408;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh;cursor:grab}
+  canvas:active{cursor:grabbing}
+  #title{position:fixed;left:50%;top:26px;transform:translateX(-50%);
+    font:11px/1 "Segoe UI",sans-serif;letter-spacing:.55em;color:rgba(140,220,255,.55);
+    pointer-events:none;user-select:none}
+  #tip{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+    font:11px/1 "Segoe UI",sans-serif;letter-spacing:.3em;color:rgba(120,200,240,.35);
+    pointer-events:none;user-select:none}
+  #loading{position:fixed;inset:0;display:grid;place-items:center;
+    font:12px/1 "Segoe UI",sans-serif;letter-spacing:.4em;color:rgba(120,200,240,.6)}
+</style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="title">AEMEATH · NEBULA</div>
+  <div id="tip">拖动旋转 · 滚轮缩放</div>
+  <div id="loading">INITIALIZING</div>
+<script src="vendor/three.min.js"></script>
+<script src="shape.js"></script>
+<script src="render.js"></script>
+<script>
+(function(){
+  var canvas = document.getElementById('c');
+  var loading = document.getElementById('loading');
+  var img = new Image();
+  img.onload = function () {
+    loading.style.display = 'none';
+    try {
+      var shape = window.NebulaShape.sample(img, { count: 22000, mode: 'luma', lumaThreshold: 0.22 });
+      window.__nebula = { n: shape.pts.length, mode: shape.mode, bbox: shape.bbox, W: shape.W, H: shape.H };
+      window.__rt = window.NebulaRender(canvas, shape, {});
+    } catch (err) {
+      window.__nebula = { error: String(err) };
+      loading.style.display = 'block';
+      loading.textContent = 'ERR ' + err;
+    }
+  };
+  img.onerror = function () {
+    loading.textContent = 'ASSET LOAD FAILED';
+  };
+  img.src = 'assets/whale.png';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>全息面板 v3 · 质感测试台</title>
+<!-- 样式与运行时分开两个文件：主程序那边也是这么挂的，
+     这样「换一个 script 标签」才真的成立。 -->
+<link rel="stylesheet" href="panel-v3.css">
+<!--
+  这个页面的唯一用途：把 panel-v3 的八块面板摆成一屏，好截图、好量分。
+  它不接主程序，只复刻 index.html 里那份 defs 的字段顺序和尺寸，
+  这样「主程序换一个 script 标签就能用」这件事在测之前就验证过了。
+  背景实测取 #04070d：比纯黑留一点蓝，星云压上来才不显得面板是浮的。
+-->
+<style>
+  /* 页面底色按深空取，不用 #000：纯黑会让青色发光失去参照，
+     眼睛分不出「面板亮」还是「背景只有一块死黑」 */
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #04070d;
+    color: #d6f6ff;
+    font-family: ui-monospace, "Consolas", "Courier New", monospace;
+    overflow: hidden;
+  }
+
+  /* 设计稿固定 1600×900，用 transform 等比缩到当前视口。
+     为什么不直接写响应式：这套面板是给 1080p 开屏用的，
+     它的比例本身是画面构图的一部分，改布局等于改设计。 */
+  #stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1600px;
+    height: 900px;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) scale(var(--s, 1));
+  }
+
+  /* 中间那团极淡的辉光只是替星云占位：
+     真机里这里是 WebGL 星云，测试页没有，全黑会让面板「在发光」这件事
+     失去参照物——发光要和「暗的东西」同框才成立。 */
+  #stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(52% 46% at 50% 44%, rgba(24, 84, 140, 0.44), rgba(24, 84, 140, 0) 72%),
+      radial-gradient(26% 20% at 63% 37%, rgba(44, 126, 188, 0.24), rgba(44, 126, 188, 0) 70%);
+  }
+
+  /* ---------------- 顶栏 ---------------- */
+  /* 参考片最上面那条：五段读数横着排，每段是「标签 + 值」。
+     它的作用不是提供信息，是把画面边缘钉住，让中间的空域有边界。 */
+  #topbar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border-bottom: 1px solid rgba(110, 225, 255, 0.18);
+    background: linear-gradient(90deg, rgba(10, 42, 88, 0.40), rgba(10, 42, 88, 0.10));
+  }
+
+  .tb {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-right: 1px solid rgba(110, 225, 255, 0.14);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    color: #7fc7ea;
+    white-space: nowrap;
+  }
+
+  .tb b {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: #d6f6ff;
+  }
+
+  /* ---------------- 中间空域 ---------------- */
+  /* 这块留白是故意的：星云会从这里长出来，面板只是它的画框。
+     标题压在下三分之一，避开星云最亮的位置。 */
+  #void {
+    position: absolute;
+    left: 380px;
+    right: 380px;
+    top: 560px;
+    text-align: center;
+  }
+
+  #void .kicker {
+    font-size: 9px;
+    letter-spacing: 0.42em;
+    color: #7fc7ea;
+  }
+
+  #void .lead {
+    margin-top: 8px;
+    font-size: 20px;
+    letter-spacing: 0.22em;
+    color: #d6f6ff;
+  }
+
+  #void .sub {
+    margin-top: 8px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: #86bcd8;
+  }
+
+  /* 一条横线压住标题，让它不像 PPT 封面 */
+  #void .rule {
+    width: 56px;
+    height: 1px;
+    margin: 16px auto 0;
+    background: rgba(110, 225, 255, 0.42);
+  }
+
+  /* ---------------- 面板舞台 ---------------- */
+  #panels {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* ---------------- 底栏 ---------------- */
+  /* 参考片底部那排小格子。它的实际作用是给八个面板的底边找一个对齐基线，
+     没有它，四块左列浮在画面里会显得往下掉。 */
+  #bottombar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border-top: 1px solid rgba(110, 225, 255, 0.18);
+    background: linear-gradient(90deg, rgba(10, 42, 88, 0.10), rgba(10, 42, 88, 0.40));
+  }
+
+  .bb {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-right: 1px solid rgba(110, 225, 255, 0.14);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    color: #7fc7ea;
+    white-space: nowrap;
+  }
+
+  .bb b {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: #d6f6ff;
+  }
+
+  /* 底栏右侧那段信号格：纯装饰，但它让底边看起来是「设备」而不是「画框」 */
+  .cells {
+    display: flex;
+    gap: 4px;
+    margin-left: 8px;
+  }
+
+  .cells i {
+    display: block;
+    width: 6px;
+    height: 6px;
+    background: rgba(110, 225, 255, 0.30);
+  }
+
+  .cells i.on {
+    /* 亮格复用 labels 里那个青（110,225,255），不另开新色：
+       一屏里的颜色种类是有限资源，能复用的就别新造。 */
+    background: rgba(110, 225, 255, 0.85);
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <div id="topbar">
+    <div class="tb">AEMEATH / LOCAL <b>v3</b></div>
+    <div class="tb">AEMEATH INDUSTRIES <b>MARK VII</b></div>
+    <div class="tb">MEM <b>09 / 09</b></div>
+    <div class="tb">CORE <b>ONLINE</b></div>
+    <div class="tb">OPTICAL <b>STABLE</b></div>
+    <div class="tb">ENV <b>SUB 02</b></div>
+    <div class="tb">PWR <b>94 %</b></div>
+  </div>
+
+  <div id="panels"></div>
+
+  <div id="void">
+    <div class="kicker">HOLOGRAPHIC PANEL</div>
+    <div class="lead">全息面板 v3</div>
+    <div class="sub">八块可点读模块 / 五种仪表形态 / 点击看选中态</div>
+    <div class="rule"></div>
+  </div>
+
+  <div id="bottombar">
+    <div class="bb">SECTOR <b>01 → 08</b></div>
+    <div class="bb">BUFFER <b>4.2 TB</b></div>
+    <div class="bb">SYNC <b>99.2 %</b></div>
+    <div class="bb">GAIN <b>0.82</b></div>
+    <div class="bb">THERMAL <b>38.6 °C</b></div>
+    <div class="bb">
+      LINK
+      <span class="cells">
+        <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        <i class="on"></i><i class="on"></i><i></i><i></i>
+      </span>
+    </div>
+  </div>
+
+</div>
+
+<script src="panel-v3.js"></script>
+<script>
+(function () {
+  /* 尺寸按 1600×900 设计稿等比缩。用 contain 而不是 cover：
+     cover 会把左右面板裁掉，那八块的构图就没了。 */
+  function fit() {
+    var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    document.getElementById('stage').style.setProperty('--s', s);
+  }
+  fit();
+  window.addEventListener('resize', fit);
+
+  /* 跟 index.html 里第 610-627 行同一份 defs，字段顺序也一致。
+     高度用的是主程序现在这八个值（左 158/142/166/138，右 196/140/150/150），
+     y 按 1600×900 设计稿重排过，保证这几档高度下八块不打架、不压底栏。
+     延迟压到 0 是因为截图和卡尺都在页面加载后不到一秒就取景，
+     真机（主程序）那边仍然是 1.5-3 秒逐块入场。 */
+  var defs = [
+    { no: '01', title: 'AEMEATH BRIEFING', tag: 'LAB BRIEF', kind: 'line',
+      w: 330, h: 158, x: 40, y: 120, opacity: .95, footL: 'STANDBY', footR: 'NOMINAL' },
+
+    { no: '02', title: 'ARC REACTOR', tag: 'SECTION A-A', kind: 'meter',
+      w: 300, h: 142, x: 56, y: 290, opacity: .90, value: '98.4', unit: 'PERCENT',
+      footL: 'COIL ARRAY 09/09', footR: 'STABLE' },
+
+    { no: '03', title: 'THERMAL', tag: 'COOLANT', kind: 'table',
+      w: 300, h: 166, x: 40, y: 444, opacity: .82, footL: 'LOOP A / COOLANT', footR: 'NOMINAL' },
+
+    { no: '04', title: 'BOOT LOG', tag: 'EVENT TRACE', kind: 'bars',
+      w: 300, h: 138, x: 56, y: 622, opacity: .74, footL: 'AEMEATH EVENT BUFFER', footR: '04 REC' },
+
+    { no: '05', title: 'PROXIMITY', tag: 'RADAR / TRACKING', kind: 'radar',
+      w: 320, h: 196, x: 1240, y: 120, opacity: .93, footL: '02 ECHOES TRACKED', footR: 'SCAN ACTIVE' },
+
+    { no: '06', title: 'COMMS', tag: 'SPECTRUM', kind: 'line',
+      w: 320, h: 140, x: 1240, y: 328, opacity: .86, footL: 'CH 01 / OPTICAL', footR: '22%' },
+
+    { no: '07', title: 'HEADING', tag: 'REFERENCE', kind: 'meter',
+      w: 320, h: 150, x: 1240, y: 480, opacity: .78, value: '042', unit: 'DEG',
+      footL: 'N / 000', footR: 'E / 090' },
+
+    { no: '08', title: 'WORKSPACE LINK', tag: 'DIAGNOSTICS', kind: 'table',
+      w: 320, h: 150, x: 1240, y: 642, opacity: .68, footL: 'OPTICAL BUS', footR: 'SYNC' }
+  ];
+
+  var host = document.getElementById('panels');
+  defs.forEach(function (d, i) {
+    var el = window.Panel3.create(d.kind, d);
+    // 逐块入场，但步长压到 40ms：截图不能等两秒
+    el.style.animationDelay = (i * 0.04) + 's';
+    host.appendChild(el);
+  });
+
+  /* 点击切换选中态。主程序里八块各自绑语音，这套交互的 CSS 基础
+     就是 .p3.active，这里把它单独跑一遍确认能亮。 */
+  var all = host.querySelectorAll('.p3');
+  all.forEach(function (el) {
+    el.addEventListener('click', function () {
+      var on = el.classList.contains('active');
+      all.forEach(function (x) { x.classList.remove('active'); });
+      if (!on) el.classList.add('active');
+    });
+  });
+
+  /* 带 #active 打开时自动点亮第二块：
+     截图和人工验收都用得上，省得为了看一眼选中态还得去点。 */
+  if (location.hash === '#active' && all[1]) all[1].classList.add('active');
+})();
+</script>
+
+</body>
+</html>
