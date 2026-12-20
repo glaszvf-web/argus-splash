@@ -30,7 +30,7 @@
 
 ## 关于致敬，也说清楚一件事
 
-这套开屏的视觉语言，确实是从钢铁侠系列里那种「方舟反应堆 + 全息 HUD」的场面得到的灵感——那种科技感真的很难不喜欢。但 Iron Man、J.A.R.V.I.S.、Stark Industries 这些角色、名称与形象的权利属于迪士尼 / 漫威（Marvel / The Walt Disney Company），和这个仓库没有关系。
+这套开屏的视觉语言，确实是从钢铁侠系列里那种`方舟反应堆 + 全息 HUD`的场面得到的灵感——那种科技感真的很难不喜欢。但 Iron Man、J.A.R.V.I.S.、Stark Industries 这些角色、名称与形象的权利属于迪士尼 / 漫威（Marvel / The Walt Disney Company），和这个仓库没有关系。
 
 所以有几件事要提前讲明：
 
