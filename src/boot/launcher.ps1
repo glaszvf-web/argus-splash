@@ -1,5 +1,5 @@
 # ============================================================
-#  AEMEATH Boot Launcher
+#  ARGUS Boot Launcher
 #  双击即播：起本地服务 -> 用 Edge 应用模式开窗 -> 播完交接给 DSH
 #
 #  为什么用 --app 而不是普通标签页：
@@ -70,4 +70,4 @@ $args = @(
 )
 
 Start-Process -FilePath $exe -ArgumentList $args
-Write-Host '  ✓ AEMEATH 启动中 ...' -ForegroundColor Cyan
+Write-Host '  ✓ ARGUS 启动中 ...' -ForegroundColor Cyan

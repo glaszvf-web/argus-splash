@@ -1,4 +1,4 @@
-// AEMEATH Boot 页面验证器：无第三方依赖，使用 Node 22 内置 WebSocket + Edge CDP。
+// ARGUS Boot 页面验证器：无第三方依赖，使用 Node 22 内置 WebSocket + Edge CDP。
 // 用法：
 //   node tools/verify-boot.mjs --url "http://127.0.0.1:8952/?target=web&nohandoff=1&export=1&auto=1&full=1" --out build/review-20261119/live --times 1,2.5,4,5.5,6.6,7.4,8.5,10,12,16,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,102
 import { spawn } from 'node:child_process';

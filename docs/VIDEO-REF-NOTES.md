@@ -63,8 +63,8 @@
 
 ## 三、HUD（A07 = 18.46s 唯一一帧，完整）
 
-- 顶部中央 `AEMEATH / VISOR`，两侧横线引出圆点节点。
-- 左上：`AEMEATH / MK III` + `FRONT OPTICAL DIAGNOSTICS` + **青色全身装甲线稿**（网格背景）。
+- 顶部中央 `ARGUS / VISOR`，两侧横线引出圆点节点。
+- 左上：`ARGUS / MK III` + `FRONT OPTICAL DIAGNOSTICS` + **青色全身装甲线稿**（网格背景）。
 - 左下：**ORBITAL RANGE** 大圆盘雷达（半圆环 + 大量刻度 + 扇形扫描），占画面左下四分之一。
 - 中部：DSH 粒子标识（鲸鱼轮廓粒子云）—— 这帧还没完全成形，是**球形壳状粒子团**在收敛。
 - 右侧六组：ARC POWER / DISTRIBUTION（条状 71% / 42%）、COMPS / SPECTRUM（波形 + 49 kHz）、
@@ -75,12 +75,12 @@
 
 ## 四、八屏（C03 / C05 / C06 三帧一致）
 
-- 左侧 4 块：`01 AEMEATH INDUSTRIES`(LAB BRIEFING) / `02 ARC REACTOR · SECTION A-A`
+- 左侧 4 块：`01 ARGUS INDUSTRIES`(LAB BRIEFING) / `02 ARC REACTOR · SECTION A-A`
   (COIL ARRAY 09/09 · OUTPUT STABLE) / `05 THERMAL · COOLANT CIRCUIT`(LOOP A / COOLANT · NOMINAL) /
   `07 SEQUENCE · EVENT TRACE`
 - 右侧 4 块：`03 PROXIMITY RADAR · TRACKING`(SCAN ACTIVE) / `04 HEADING REFERENCE` /
   `06 COMMUNICATIONS` / `08 WORKSPACE · LINK DIAGNOSTICS`
-- 顶栏：`AEMEATH INDUSTRIES · AEMEATH / LOCAL` | `PROJECTION HOLOGRAM 01` | `ARC CORE 09/09` |
+- 顶栏：`ARGUS INDUSTRIES · ARGUS / LOCAL` | `PROJECTION HOLOGRAM 01` | `ARC CORE 09/09` |
   `SCAN SECTOR N / E · 042°` | `VOICE CARRIER CH 01 / OPTICAL` | `WORKSPACE CHANNEL CODEX / LOCAL`
 - 未点亮面板整体压到 15% 亮；点亮的面板**整块变实**（浅蓝填充 + 白字）。
 - 字幕居中偏下，中文 22px 级、英文 12px 级、灰蓝、字重都细；英文前带小圆点。

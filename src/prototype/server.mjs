@@ -74,5 +74,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "127.0.0.1", () => {
-  console.log("AEMEATH prototype -> http://127.0.0.1:" + PORT);
+  console.log("ARGUS prototype -> http://127.0.0.1:" + PORT);
 });

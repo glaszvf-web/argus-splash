@@ -1,4 +1,4 @@
-/* AEMEATH-ORIGIN · Aemeath 自产资产（AEMEATH 开屏插件 · 通用宿主版）· 2026-11-21 */
+/* ARGUS-ORIGIN · Argus 自产资产（ARGUS 开屏插件 · 通用宿主版）· 2026-11-21 */
 /* ============================================================
    subtitles-data.js — 九句语音的完整字幕（2026-11-18）
    ------------------------------------------------------------
@@ -16,7 +16,7 @@ window.SUBS = {
   sir:      { zh: '先生，正在启动系统。', en: 'Sir, starting up the system.',   dur: 2.38 },
   imhere:   { zh: '我在这儿。',           en: "I'M HERE",                      dur: 1.75 },
   enter:    { zh: '正在进入工作台。',     en: 'Entering workspace.',           dur: 2.47 },
-  brief_01: { zh: '史塔克工业简报。各分部状态正常。', en: 'Aemeath Industries Briefing. All divisions report nominal.', dur: 5.52 },
+  brief_01: { zh: '史塔克工业简报。各分部状态正常。', en: 'Argus Industries Briefing. All divisions report nominal.', dur: 5.52 },
   brief_02: { zh: '反应堆输出稳定，冷却回路保持中。', en: 'Arc reactor output stable, coolant loop holding.',        dur: 5.14 },
   brief_03: { zh: '温度遥测在容差内，核心温度正常。', en: 'Thermal telemetry within tolerance. Core temperature nominal.', dur: 5.57 },
   brief_04: { zh: '启动序列完成，所有子系统在线。',   en: 'Boot sequence complete. All subsystems online.',          dur: 5.14 },

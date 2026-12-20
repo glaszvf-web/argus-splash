@@ -1,4 +1,4 @@
-/* AEMEATH-ORIGIN · Aemeath 自产资产（AEMEATH 开屏插件 · 通用宿主版）· 2026-11-21 */
+/* ARGUS-ORIGIN · Argus 自产资产（ARGUS 开屏插件 · 通用宿主版）· 2026-11-21 */
 // 全息屏 v2：精细仪表盘。每块 = 双层切角框 + 标题栏 + Canvas 图表 + 底部状态行。
 window.Holo2 = {
   kinds: {},

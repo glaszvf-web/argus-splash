@@ -1,4 +1,4 @@
-# AEMEATH 开屏动画 · 交接文档 B（2026-11-20 夜间这轮）
+# ARGUS 开屏动画 · 交接文档 B（2026-11-20 夜间这轮）
 
 > 交接时间：2026-11-20 01:05（Asia/Shanghai）
 > 工程根：`E:\<workspace>\projects\jarvis-splash`

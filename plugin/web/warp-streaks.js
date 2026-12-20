@@ -1,4 +1,4 @@
-/* AEMEATH-ORIGIN · Aemeath 自产资产（AEMEATH 开屏插件 · 通用宿主版）· 2026-11-21 */
+/* ARGUS-ORIGIN · Argus 自产资产（ARGUS 开屏插件 · 通用宿主版）· 2026-11-21 */
 /*!
  * warp-streaks.js —— 白光退去瞬间的径向速度线
  *

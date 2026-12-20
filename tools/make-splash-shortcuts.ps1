@@ -6,8 +6,8 @@ New-Item -ItemType Directory -Path $root -Force | Out-Null
 
 $ws = New-Object -ComObject WScript.Shell
 $pairs = @(
-  @{ name = '贾维斯开屏（网页端）.lnk'; cmd = Join-Path $deploy '开屏-网页端.cmd'; desc = 'AEMEATH 开屏 → 淡出跳进 DSH 网页端' },
-  @{ name = '贾维斯开屏（桌面端）.lnk'; cmd = Join-Path $deploy '开屏-桌面端.cmd'; desc = 'AEMEATH 开屏 → 拉起 DeepSeek Harness 桌面端并切前台' }
+  @{ name = '贾维斯开屏（网页端）.lnk'; cmd = Join-Path $deploy '开屏-网页端.cmd'; desc = 'ARGUS 开屏 → 淡出跳进 DSH 网页端' },
+  @{ name = '贾维斯开屏（桌面端）.lnk'; cmd = Join-Path $deploy '开屏-桌面端.cmd'; desc = 'ARGUS 开屏 → 拉起 DeepSeek Harness 桌面端并切前台' }
 )
 foreach ($p in $pairs) {
   $lnkPath = Join-Path $root $p.name
@@ -26,7 +26,7 @@ foreach ($p in $pairs) {
 $ini = @"
 [.ShellClassInfo]
 IconResource=$icon,0
-InfoTip=AEMEATH 开屏动画 · 网页端与桌面端入口
+InfoTip=ARGUS 开屏动画 · 网页端与桌面端入口
 "@
 Set-Content -LiteralPath (Join-Path $root 'desktop.ini') -Value $ini -Encoding Unicode
 (Get-Item -LiteralPath (Join-Path $root 'desktop.ini') -Force).Attributes = 'Hidden, System'

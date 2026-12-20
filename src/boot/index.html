@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<title>AEMEATH BOOT · FULL FLOW</title>
+<title>ARGUS BOOT · FULL FLOW</title>
 <link rel="stylesheet" href="holo.css" />
 <link rel="stylesheet" href="holo-v2.css?v=3" />
 <link rel="stylesheet" href="panel-v3.css?v=40" />
@@ -496,7 +496,7 @@
      这一排是「抬头读数」，折成两行就散架了。 */
   #hud-layer #topbar{white-space:nowrap;letter-spacing:.14em;font-size:11px}
   #hud-layer #topbar > span{flex:0 0 auto}
-  /* 顶部中央标识：参考片 v1 0:18 那帧有 AEMEATH / VISOR，是这个 HUD 的名称牌。
+  /* 顶部中央标识：参考片 v1 0:18 那帧有 ARGUS / VISOR，是这个 HUD 的名称牌。
      没有它，顶部一排读数像是浮着的，缺一个「这叫什么东西」的交代。 */
   #hud-layer #topbar .visor{
     color:rgba(196,246,255,.94);letter-spacing:.34em;
@@ -926,8 +926,8 @@
 <body>
 <div id="app">
   <div id="brandblock">
-    <div class="bb1" id="brand-vendor">AEMEATH INDUSTRIES</div>
-    <div class="bb2">AEMEATH / <b>LOCAL</b></div>
+    <div class="bb1" id="brand-vendor">ARGUS INDUSTRIES</div>
+    <div class="bb2">ARGUS / <b>LOCAL</b></div>
     <div class="bb3">ARC LOOP 09 / 09 · SCAN SECTOR N/E 042°</div>
   </div>
   <div id="serial">
@@ -947,7 +947,7 @@
     <video id="reactor-vid" muted playsinline preload="auto" src="assets/reactor-ignite-50.mp4"></video>
     <div id="rx-scan"></div>
     <div id="sweep"></div>
-    <div id="brand">AEMEATH <span>INDUSTRIES</span></div>
+    <div id="brand">ARGUS <span>INDUSTRIES</span></div>
   </div>
   <!-- 面板与引线独立于反应堆层：反应堆在 7.2 秒退场，这八块要留下来继续可点 -->
   <svg id="links" width="100%" height="100%"></svg>
@@ -969,7 +969,7 @@
     <div class="en">I'M HERE</div>
   </div>
   <div id="statusbar">
-    <span>AEMEATH INDUSTRIES</span>
+    <span>ARGUS INDUSTRIES</span>
     <span><b>ARC</b> 98.4%</span>
     <span><b>THERMAL</b> 38.6 C</span>
     <span><b>LINK</b> READY</span>
@@ -989,8 +989,8 @@
   <div id="frame"></div>
 
   <div id="topbar">
-    <span>AEMEATH / MK · <b>VI</b></span>
-    <span class="visor">AEMEATH / VISOR</span>
+    <span>ARGUS / MK · <b>VI</b></span>
+    <span class="visor">ARGUS / VISOR</span>
     <span>PWR <b>98.4%</b></span>
     <span>THRM <b>38.6 C</b></span>
     <span>LINK <b>READY</b></span>
@@ -1126,11 +1126,11 @@
 
   <canvas id="seal-canvas"></canvas>
 
-  <!-- 底部标题带：参考片底部那条 AEMEATH VISION。它把画面「压住」，
+  <!-- 底部标题带：参考片底部那条 ARGUS VISION。它把画面「压住」，
        没有它整张会显得上重下轻。 -->
   <div id="hud-foot">
     <span class="d">INERTIAL NAV / 045.4</span>
-    <span class="t">AEMEATH VISION</span>
+    <span class="t">ARGUS VISION</span>
     <span class="d">SECTOR 03 / MK · VI</span>
     <span class="d">OPTICAL LINK STABLE</span>
     <span class="d">GYRO LOCK / ACQ</span>
@@ -1190,7 +1190,7 @@
   //   左列 34→01 底 207 / 66→02 顶 227 | 02 底 359 / 26→03 顶 413 | 03 底 589 / 58→04 顶 618
   //   右列 53→05 底 258 / 269→06 顶 | 06 底 386 / 443→07 顶 | 07 底 601 / 610→08 顶 610
   var defs = [
-    { key:'brief_01', zh:'史塔克工业简报', no:'01', title:'AEMEATH BRIEFING', tag:'LAB BRIEF', kind:'line',
+    { key:'brief_01', zh:'史塔克工业简报', no:'01', title:'ARGUS BRIEFING', tag:'LAB BRIEF', kind:'line',
       w:360, h:150, x:34, y:H*0.075, opacity:.95, delay:1.55, footL:'STANDBY', footR:'NOMINAL' },
     { key:'brief_02', zh:'反应堆', no:'02', title:'ARC REACTOR', tag:'SECTION A-A', kind:'meter',
       w:280, h:132, x:66, y:H*0.300, opacity:.90, delay:1.95, value:'98.4', unit:'PERCENT', footL:'COIL ARRAY 09/09', footR:'STABLE' },
@@ -1208,7 +1208,7 @@
         ['LOAD','41.2','OK',0.41]
       ] },
     { key:'brief_04', zh:'启动日志', no:'04', title:'BOOT LOG', tag:'EVENT TRACE', kind:'bars',
-      w:270, h:124, x:58, y:H*0.815, opacity:.74, delay:2.75, footL:'AEMEATH EVENT BUFFER', footR:'04 REC' },
+      w:270, h:124, x:58, y:H*0.815, opacity:.74, delay:2.75, footL:'ARGUS EVENT BUFFER', footR:'04 REC' },
     { key:'brief_05', zh:'近距雷达', no:'05', title:'PROXIMITY', tag:'RADAR / TRACKING', kind:'radar',
       w:350, h:205, x:W-390, y:H*0.070, opacity:.93, delay:1.75, footL:'02 ECHOES TRACKED', footR:'SCAN ACTIVE' },
     { key:'brief_06', zh:'航向', no:'06', title:'HEADING', tag:'REFERENCE', kind:'meter',
@@ -2962,10 +2962,10 @@
 </script>
 <!-- 收尾卡：整层落黑之后浮出来的一行确认，给结尾一个落点。
      以前 export 版直接 app.opacity=0 就停在那儿，成片最后三秒是纯黑，
-     剪出来像忘了收尾。这里让黑场自己说话：字距拉开的 AEMEATH
+     剪出来像忘了收尾。这里让黑场自己说话：字距拉开的 ARGUS
      与一条横向细线，1.25 秒淡入、线从左到右划一次，然后静止。 -->
 <div id="endcard">
-  <div class="ec-mark">AEMEATH</div>
+  <div class="ec-mark">ARGUS</div>
   <div class="ec-line"></div>
   <div class="ec-sub">ALL SYSTEMS NOMINAL</div>
 </div>

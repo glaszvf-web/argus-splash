@@ -1,7 +1,7 @@
 /**
  * dsh-jarvis-splash — 宿主半侧（2026-11-21）
 
- * 把 AEMEATH 三阶段开屏（反应堆点火 → 白光穿越 → 丝带星云 + 八屏点读 → 战甲 HUD）
+ * 把 ARGUS 三阶段开屏（反应堆点火 → 白光穿越 → 丝带星云 + 八屏点读 → 战甲 HUD）
  * 装进 DSH 页面。原始资产是「通用宿主版」插件包，这一版只换了"怎么进页面"这一步，
  * 动画、音频、粒子、文案一个字没动。
  *
@@ -50,7 +50,7 @@ const CRITICAL_CSS = [
   '#djs-stage.djs-out{opacity:0;transition:opacity .8s ease;}',
   // 预热画面（2026-11-21 23:3x 改）：宿主自己那七十个插件跑完要十几秒，台下不能是一片死黑。
   // 用 html 的伪元素画字 + 呼吸，CSS 一解析就上屏 —— 不用等 body 解析出 DOM 节点。
-  'html.djs-boot::after{content:"AEMEATH  ·  正在接入";position:fixed;inset:0;display:flex;',
+  'html.djs-boot::after{content:"ARGUS  ·  正在接入";position:fixed;inset:0;display:flex;',
   'align-items:center;justify-content:center;color:rgba(110,231,255,.78);',
   'font:600 12px/1.9 Consolas,"SF Mono",monospace;letter-spacing:.42em;',
   'background:radial-gradient(60% 50% at 50% 46%,rgba(10,21,34,.94) 0%,rgba(3,6,11,.97) 72%);',
@@ -129,7 +129,7 @@ const BOOTSTRAP_JS = [
   // 2026-11-22 00:3x：桌面端不跑 tapIndex（dsh-desktop-host 拿 inject 表自己拼 HTML），
   // 所以 iframe 和 SKIP 都得能在客户端现建。网页端已有静态节点时这里不重复建。
   'if(!el){',
-  'el=mk("iframe",ID,{"src":"' + ROUTE + '/index.html?target=inline","title":"AEMEATH 开屏","allow":"autoplay","aria-hidden":"true"});',
+  'el=mk("iframe",ID,{"src":"' + ROUTE + '/index.html?target=inline","title":"ARGUS 开屏","allow":"autoplay","aria-hidden":"true"});',
   'doc.body.appendChild(el);',
   '}',
   'var sk=doc.getElementById("djs-skip");',
@@ -252,7 +252,7 @@ export function apply(ctx) {
     const head = '<style id="djs-critical">' + CRITICAL_CSS + '</style>' +
       '<script>' + EARLY_JS + '</script>'
     const body = '<iframe id="djs-stage" src="' + ROUTE + '/index.html?target=inline" ' +
-      'title="AEMEATH 开屏" allow="autoplay" aria-hidden="true"></iframe>' +
+      'title="ARGUS 开屏" allow="autoplay" aria-hidden="true"></iframe>' +
       // 跳过：极低调的角标，不抢画面；按 ESC 也行
       '<button id="djs-skip" type="button" title="跳过开屏（Esc）">SKIP</button>' +
       '<script>' + BOOTSTRAP_JS + '</script>'

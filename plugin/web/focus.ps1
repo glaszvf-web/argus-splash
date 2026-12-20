@@ -1,4 +1,4 @@
-# AEMEATH-ORIGIN · Aemeath 自产资产（AEMEATH 开屏插件 · 通用宿主版）· 2026-11-21
+# ARGUS-ORIGIN · Argus 自产资产（ARGUS 开屏插件 · 通用宿主版）· 2026-11-21
 # 把宿主窗口提到前台。进程名由 serve.mjs 从 config.json 的 host.procName 传进来，
 # 不传就退回 DeepSeek Harness —— 老行为不变。
 param([string]$ProcName = 'DeepSeek Harness')

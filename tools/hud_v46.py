@@ -29,7 +29,7 @@ for (cx, cy, sx, sy) in [(m, m, 1, 1), (W-m, m, -1, 1), (m, H-m, 1, -1), (W-m, H
     d.line([(cx, cy), (cx + sx*46, cy)], fill=DIM, width=2)
     d.line([(cx, cy), (cx, cy + sy*46)], fill=DIM, width=2)
 
-d.text((64, 54), 'AEMEATH  BOOT SEQUENCE', font=F(34, True), fill=CY)
+d.text((64, 54), 'ARGUS  BOOT SEQUENCE', font=F(34, True), fill=CY)
 d.text((64, 100), 'REACTOR v46  /  HANDOFF v3  ·  三阶段开屏 52s', font=F(18), fill=DIM)
 d.text((W-330, 60), '2026-11-21  ·  LIVE FEED', font=Fm(18), fill=AMB)
 

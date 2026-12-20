@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 
 const PROFILE = 'C:\\Users\\21289\\.dsh\\profiles\\web\\package.json'
-const LINK = 'link:E:/Aemeath/projects/jarvis-splash/plugin'
+const LINK = 'link:E:/Argus/projects/jarvis-splash/plugin'
 const NAME = 'dsh-jarvis-splash'
 
 const raw = fs.readFileSync(PROFILE, 'utf8')

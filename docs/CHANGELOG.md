@@ -122,7 +122,7 @@
 
 | 项 | 改动 |
 |---|---|
-| 预热画面 | `html.djs-boot::after` 纯 CSS 画 `AEMEATH · 正在接入` + 呼吸，CSS 一解析就上屏，不等 body 的 DOM |
+| 预热画面 | `html.djs-boot::after` 纯 CSS 画 `ARGUS · 正在接入` + 呼吸，CSS 一解析就上屏，不等 body 的 DOM |
 | 缓存 | `index.html` 仍 `no-store`；js/css/图片/音视频给 `max-age=86400` —— 第二次打开不再重下 three.js |
 | 握手 | iframe 脚本跑到时间轴之前发 `jarvis-ifr-ready`；父窗口收到就淡入（6 秒兜底），淡入同时发 `jarvis-splash-start` |
 | 视频提速 | `<video … muted playsinline autoplay>` + 收到 start 时若还没起来再踢一次 `load()/play()` |
@@ -173,7 +173,7 @@
 ### 验
 
 - `curl` 宿主 index：`dsh-startup-root` 消失，`2147483500`、`Escape`、`240000`、`djs-at` 全在
-- 真浏览器首帧：反应堆点火（AEMEATH INDUSTRIES 三角堆）→ 丝带星云 + HUD（ANGLE 97.3 / HEADING 40.9）
+- 真浏览器首帧：反应堆点火（ARGUS INDUSTRIES 三角堆）→ 丝带星云 + HUD（ANGLE 97.3 / HEADING 40.9）
 - 设 `sessionStorage.djs-at` 后刷新：`skipAttr=1`、iframe 摘除、`djs-critical` 删除，露出真界面
 - 备份 `20261121150208-fix-jarvis-splash-splash` 已 verify 通过并 clean
 
@@ -351,7 +351,7 @@ node tools/export-final.mjs --out build/final/frames1080 --w 1920 --h 1080 --fps
 ### 4. 「小姐」→「先生」
 
 edge-tts 重新生成 `sir.mp3`（en-GB-RyanNeural，1.58 秒）。
-用 **Sir.** 而不是 Mister. —— AEMEATH 对主人的正式称呼就是 Sir，单独一句 Mister 反而别扭。
+用 **Sir.** 而不是 Mister. —— ARGUS 对主人的正式称呼就是 Sir，单独一句 Mister 反而别扭。
 `subtitles-data.js` 的 key 与 `index.html` 五处引用同步；`tools/gen_voice.py` 加了
 「只生成指定 key」的参数，**不要全量重跑**（其他句子的 mp3 时长已经写进 dur，重跑会全打乱）。
 
@@ -745,7 +745,7 @@ build/rx7/             渲染输出
 | 项 | 改法 |
 |---|---|
 | 装甲颜色 | 去掉 `sepia/hue-rotate`，改 `drop-shadow(0 0 10px rgba(90,205,255,.55))` —— **v1 截图里是青色**，此前照 v3 推成橙金是错的 |
-| 顶部标识 | 加 `AEMEATH / VISOR`（参考片有，是这个 HUD 的名称牌） |
+| 顶部标识 | 加 `ARGUS / VISOR`（参考片有，是这个 HUD 的名称牌） |
 | 顶部换行 | 六段读数挤到折行，补 `white-space:nowrap` + 压字距字号 |
 | 底部 | 加 `INERTIAL NAV / 045.4`、`GYRO LOCK / ACQ` |
 
@@ -818,7 +818,7 @@ build/rx7/             渲染输出
 | 02~03 | 一个极小的白色**倒三角**，只有轮廓 |
 | 04~06 | 三角外浮现**点阵状**光环，逐段亮 |
 | 07~12 | 蓝环成形，四周小屏逐块出现 |
-| 13~20 | 屏幕布满，底部 AEMEATH INDUSTRIES |
+| 13~20 | 屏幕布满，底部 ARGUS INDUSTRIES |
 | **21~22** | **镜头往三角里推**，推到三角撑满画面、能看见蓝色机械结构 |
 | 23 | 白光从三角中心爆开（放射状） |
 | 24 | 纯白 |
@@ -836,7 +836,7 @@ build/rx7/             渲染输出
 | 面板退场 | opacity .18 / 1.6 s | opacity 0 / 0.45 s | 白光都起了面板还赖在画面上，参考片那时已经看不见 |
 
 修完的帧：`build/now-dive-final.png` —— 倒三角撑满、白核、两侧蓝色板 + 白色竖条光栅、
-底部 AEMEATH INDUSTRIES、面板已退场，和 `sheet-ignite2.jpg` 的 ig2-22 对得上。
+底部 ARGUS INDUSTRIES、面板已退场，和 `sheet-ignite2.jpg` 的 ig2-22 对得上。
 
 ### 还没对上的
 
@@ -1013,7 +1013,7 @@ build/rx7/             渲染输出
 - 内联脚本语法：两段全过（3,766 / 18,866 字符，`vm.Script` 检查）
 - 9.5s：字幕「我在这儿。/ I'M HERE」在显示，`#modules` 尚未 `on`（正确 —— 在等音频）
 - 14.6s：`#modules` / `#statusbar` / `#enter` 全部 `on`，八块卡片 8 个，星云 `__nebulaRt` 就绪
-- 点读实测：点第一块 → `played: ["brief_01.mp3"]`，字幕「史塔克工业简报 / AEMEATH BRIEFING」
+- 点读实测：点第一块 → `played: ["brief_01.mp3"]`，字幕「史塔克工业简报 / ARGUS BRIEFING」
 - 截图：`build/avsync-01-panels.png`
 
 ### 备份

@@ -1,12 +1,13 @@
-NOTICE — Aemeath Splash (aemeath-splash)
+NOTICE — ARGUS Splash (argus-splash)
 
 An original sci-fi reactor / visor boot sequence & launcher for DeepSeek Harness (DSH).
+The name ARGUS comes from the hundred-eyed giant of Greek mythology, the ever-watchful guardian.
 Engineering, rendering scripts, HTML/CSS/JS, plugin packaging: Aemeath (with DeepSeek models assisting).
 Art direction, 3D reactor/armor assets and part of the animation assets were produced in-house (Doubao/Aemeath agents) and with AI generation tools; external internet images were used only as visual reference and are NOT shipped in this repository (the research/ folder is excluded).
 
 Third-party components:
 - Three.js r160 — MIT License. Vendored copy + its LICENSE remain under plugin/web/vendor/three/ (and the packaged boot folders).
 
-Brand names in the UI were replaced with the original placeholder AEMEATH for this public edition.
+Brand names in the UI were replaced with ARGUS (original) for this public edition; two recognizable character HUD images were blurred and renamed.
 
 License of this work: MITNC-1.0 (see LICENSE).

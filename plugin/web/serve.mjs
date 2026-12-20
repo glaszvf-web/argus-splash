@@ -1,4 +1,4 @@
-// AEMEATH-ORIGIN · Aemeath 自产资产（AEMEATH 开屏插件 · 通用宿主版）· 2026-11-21
+// ARGUS-ORIGIN · Argus 自产资产（ARGUS 开屏插件 · 通用宿主版）· 2026-11-21
 //
 // 通用宿主启动器（serve.mjs）
 // ------------------------------------------------------------
@@ -23,7 +23,7 @@ const cfgPath = path.join(root, "..", "config.json");
 const DEFAULT = {
   server: { port: 8952, bind: "127.0.0.1" },
   target: "desktop",
-  brand: { vendor: "AEMEATH INDUSTRIES", channel: "HARNESS / LOCAL", title: "AEMEATH BOOT · FULL FLOW" },
+  brand: { vendor: "ARGUS INDUSTRIES", channel: "HARNESS / LOCAL", title: "ARGUS BOOT · FULL FLOW" },
   host: { name: "Harness", procName: "", exe: "", urlFile: "", webUrl: "" }
 };
 

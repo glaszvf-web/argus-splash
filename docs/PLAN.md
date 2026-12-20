@@ -1,4 +1,4 @@
-# AEMEATH 开屏启动器 · 工程计划
+# ARGUS 开屏启动器 · 工程计划
 
 > 建：2026-11-17 · 工程根：E:\<workspace>\projects\jarvis-splash
 

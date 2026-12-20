@@ -1,4 +1,4 @@
-// 丝带星云 v2 —— 移植自 GDDXX-Aemeath 的 ribbonGeo / ribbonBall
+// 丝带星云 v2 —— 移植自 GDDXX-Argus 的 ribbonGeo / ribbonBall
 // 原实现是「丝带绕成球」，这里把路径换成鲸鱼轮廓，保留带宽变化、顶点正弦变形与边缘发光。
 window.NebulaRibbon2 = function (canvas, contour, opts) {
   opts = opts || {};

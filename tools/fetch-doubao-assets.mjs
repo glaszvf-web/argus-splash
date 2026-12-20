@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SRC = process.argv[2] ?? 'C:\\Users\\21289\\Doubao\\chats\\2026-11-18\\new-chat\\星辉战甲方舟反应堆与装甲素材库.html';
-const OUT = process.argv[3] ?? 'E:\\Aemeath\\projects\\jarvis-splash\\research\\assets\\doubao';
+const OUT = process.argv[3] ?? 'E:\\Argus\\projects\\jarvis-splash\\research\\assets\\doubao';
 
 fs.mkdirSync(OUT, { recursive: true });
 const html = fs.readFileSync(SRC, 'utf8');

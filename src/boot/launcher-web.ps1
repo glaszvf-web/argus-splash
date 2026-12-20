@@ -1,5 +1,5 @@
 # ============================================================
-#  AEMEATH Boot Launcher · 网页端
+#  ARGUS Boot Launcher · 网页端
 #  与桌面版同一套动画，只是最后交接目标改成 DSH 的网页入口。
 #  流程：确保 DSH web 起来了 -> 起本服务 -> kiosk 打开 ?target=web
 # ============================================================
@@ -73,4 +73,4 @@ Start-Process -FilePath $edge -ArgumentList @(
     '--no-default-browser-check',
     '--disable-features=Translate,msEdgeTranslate'
 )
-Write-Host '  ✓ AEMEATH 网页端启动中 ...' -ForegroundColor Cyan
+Write-Host '  ✓ ARGUS 网页端启动中 ...' -ForegroundColor Cyan

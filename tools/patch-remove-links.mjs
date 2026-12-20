@@ -45,7 +45,7 @@ const RE_NEW = `      // 引线重画段已随引线一起移除（2026-11-22）
 `;
 
 const targets = [
-  'E:/Aemeath/projects/jarvis-splash/src/boot/index.html',
+  'E:/Argus/projects/jarvis-splash/src/boot/index.html',
   'E:/21289/通用AI插件技能资产包/packages/jarvis-splash-generic/boot/index.html',
   'E:/21289/通用AI插件技能资产包/packages/jarvis-splash-chatgpt/boot/index.html',
 ];

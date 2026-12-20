@@ -9,14 +9,14 @@ OUT = r"E:\<workspace>\projects\jarvis-splash\src\boot\assets\voice"
 os.makedirs(OUT, exist_ok=True)
 
 # 2026-11-19：漂泊者要求把「小姐」改成「先生」。
-# 用 Sir. 而不是 Mister. —— AEMEATH 对主人的正式称呼就是 Sir，
+# 用 Sir. 而不是 Mister. —— ARGUS 对主人的正式称呼就是 Sir，
 # 单独一句 Mister 反而别扭。中文一律译「先生」。
 # 只重生成这一句：其他句子的 mp3 时长已经写进 subtitles-data.js 的 dur，
 # 全量重跑会把那些时长全打乱。
 LINES = [
     ("sir",     "Sir."),
     ("imhere",  "I'm here."),
-    ("brief_01", "Aemeath Industries briefing. All divisions report nominal."),
+    ("brief_01", "Argus Industries briefing. All divisions report nominal."),
     ("brief_02", "Arc reactor output stable. Coolant loop holding."),
     ("brief_03", "Thermal telemetry within tolerance. Core temperature nominal."),
     ("brief_04", "Boot sequence complete. All subsystems online."),

@@ -1,4 +1,4 @@
-# AEMEATH 开屏动画 · 项目总册（2026-11-21）
+# ARGUS 开屏动画 · 项目总册（2026-11-21）
 
 > 这份文档是整条开发线的收口：从需求原点到最终插件包，把**每一段怎么做的、为什么这么做、
 > 哪些路走错过、错在哪、怎么验证**全部写下来。目标是：任何人（包括未来的自己）
@@ -277,7 +277,7 @@
 - 电音链（`wireVoiceChain`，**全局唯一一条**）：
   lowshelf 240Hz / +5.0dB → peaking 2600Hz / Q0.9 / +2.5dB → WaveShaper `tanh(x*1.9)` → 
   ring gain 0.86 + 47Hz LFO ±0.06 → master 0.88 → analyser → destination。
-  - 为什么每条都要走这条链：八句简报如果干声，跟 AEMEATH 的腔体割裂。
+  - 为什么每条都要走这条链：八句简报如果干声，跟 ARGUS 的腔体割裂。
   - 为什么低频从 6.5dB 收到 5.0：太狠会在人声底下垫一层闷响，长句糊成一团。
 - 字幕：`subtitles-data.js` 九句，`dur` 是**实测时长**（用 faster-whisper 转写 + 计时），
   字幕停留 = `dur + 500ms`，不写死。
@@ -699,18 +699,18 @@ bake 1024×1024 · 高光点 180 · float 7.5s ±7px
 zip 与包同目录：`jarvis-splash-generic-20261122.zip`（60 文件 / 62 条目，约 5.0 MB）/ `jarvis-splash-chatgpt-20261122.zip`（64 文件 / 66 条目，约 5.1 MB）；两份 zip 的 SHA256 与校验命令见同目录 `CHECKSUMS-20261122.txt`。
 zip 内顶层是包名目录，解压即用，不覆盖任何宿主文件。
 
-### 12.2 AEMEATH-ORIGIN 印记规范
+### 12.2 ARGUS-ORIGIN 印记规范
 
 每包 19 个文本文件已打印记（`vendor/` 第三方 MIT 代码与二进制资产不打）：
 
 | 类型 | 形态 | 位置 |
 |---|---|---|
-| `.js` / `.mjs` / `.css` | `/* AEMEATH-ORIGIN · … */` | 第 1 行 |
-| `.html` | `<!-- AEMEATH-ORIGIN · … -->` | 第 2 行（doctype 必须在第 1 行） |
+| `.js` / `.mjs` / `.css` | `/* ARGUS-ORIGIN · … */` | 第 1 行 |
+| `.html` | `<!-- ARGUS-ORIGIN · … -->` | 第 2 行（doctype 必须在第 1 行） |
 | `.md` | `<!-- … -->` | 第 1 行 |
 | `.cmd` | `REM …` | `@echo off` 之后 |
 | `.ps1` | `# …` | 第 1 行 |
-| `.json` | `"AEMEATH-ORIGIN"` 字段 | 不能写注释，用字段 |
+| `.json` | `"ARGUS-ORIGIN"` 字段 | 不能写注释，用字段 |
 
 印记本身是注释，不影响加载；`serve.mjs` / `start.mjs` 头注释里的版本名（通用宿主版 / ChatGPT 专属版）随包不同。
 
@@ -813,5 +813,5 @@ zip 内顶层是包名目录，解压即用，不覆盖任何宿主文件。
 
 ---
 
-AEMEATH-ORIGIN · Aemeath 自产资产 · 2026-11-21 / 11-22 · 由「白鸢尾花」的 AEMEATH 开屏项目整理
+ARGUS-ORIGIN · Aemeath 自产资产 · 2026-11-21 / 11-22 · 由「白鸢尾花」的 ARGUS 开屏项目整理
 

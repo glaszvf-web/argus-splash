@@ -1,4 +1,4 @@
-# AEMEATH 开屏 · 桌面端一键启动（2026-11-21 部署）
+# ARGUS 开屏 · 桌面端一键启动（2026-11-21 部署）
 #
 # 走 target=desktop：页面演完调 /launch 拉起 DeepSeek Harness.exe，
 # /status 探到窗口（MainWindowHandle 非零）→ /focus 提到前台 → 自己淡出并尝试关闭标签页。

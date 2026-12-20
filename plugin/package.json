@@ -2,7 +2,7 @@
   "name": "dsh-jarvis-splash",
   "version": "1.0.0",
   "private": true,
-  "description": "AEMEATH 三阶段开屏（DSH 插件版）：同源 iframe 舞台 + 首帧纯 CSS 黑幕，演完撤遮罩露出真界面",
+  "description": "ARGUS 三阶段开屏（DSH 插件版）：同源 iframe 舞台 + 首帧纯 CSS 黑幕，演完撤遮罩露出真界面",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

@@ -1,4 +1,4 @@
-// AEMEATH 开屏 · 重启看门狗（node 版，2026-11-21）
+// ARGUS 开屏 · 重启看门狗（node 版，2026-11-21）
 //
 // 为什么用 node 写：PowerShell 5.1 读无 BOM 的 UTF-8 脚本会把中文当 ANSI，
 // 之前那版 ps1 就是这么挂的（计划任务 Last Result 1）。node 读 UTF-8 没这个坑。
@@ -10,7 +10,7 @@
 import { spawn, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 
-const LOG = 'E:\\Aemeath\\projects\\jarvis-splash\\plugin\\.verify-result.txt'
+const LOG = 'E:\\Argus\\projects\\jarvis-splash\\plugin\\.verify-result.txt'
 const URL_FILE = 'E:\\21289\\DSH\\launcher\\last-url.txt'
 const PID_FILE = 'E:\\21289\\DSH\\launcher\\web-run.pid'
 const OUT = 'E:\\21289\\DSH\\launcher\\web-run.log'

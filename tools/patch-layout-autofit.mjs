@@ -14,7 +14,7 @@ import path from 'node:path';
 
 const PKGS = [
   // DSH 插件版：网页端和桌面端的 profile 都 link 到这一份，两端一起吃到
-  'E:/Aemeath/projects/jarvis-splash/plugin/web/index.html',
+  'E:/Argus/projects/jarvis-splash/plugin/web/index.html',
   'E:/21289/通用AI插件技能资产包/packages/jarvis-splash-generic/boot/index.html',
   'E:/21289/通用AI插件技能资产包/packages/jarvis-splash-chatgpt/boot/index.html'
 ];

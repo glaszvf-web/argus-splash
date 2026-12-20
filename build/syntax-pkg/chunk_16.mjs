@@ -15,7 +15,7 @@
   //   左列 34→01 底 207 / 66→02 顶 227 | 02 底 359 / 26→03 顶 413 | 03 底 589 / 58→04 顶 618
   //   右列 53→05 底 258 / 269→06 顶 | 06 底 386 / 443→07 顶 | 07 底 601 / 610→08 顶 610
   var defs = [
-    { key:'brief_01', zh:'史塔克工业简报', no:'01', title:'AEMEATH BRIEFING', tag:'LAB BRIEF', kind:'line',
+    { key:'brief_01', zh:'史塔克工业简报', no:'01', title:'ARGUS BRIEFING', tag:'LAB BRIEF', kind:'line',
       w:360, h:150, x:34, y:H*0.075, opacity:.95, delay:1.55, footL:'STANDBY', footR:'NOMINAL' },
     { key:'brief_02', zh:'反应堆', no:'02', title:'ARC REACTOR', tag:'SECTION A-A', kind:'meter',
       w:280, h:132, x:66, y:H*0.300, opacity:.90, delay:1.95, value:'98.4', unit:'PERCENT', footL:'COIL ARRAY 09/09', footR:'STABLE' },
@@ -33,7 +33,7 @@
         ['LOAD','41.2','OK',0.41]
       ] },
     { key:'brief_04', zh:'启动日志', no:'04', title:'BOOT LOG', tag:'EVENT TRACE', kind:'bars',
-      w:270, h:124, x:58, y:H*0.815, opacity:.74, delay:2.75, footL:'AEMEATH EVENT BUFFER', footR:'04 REC' },
+      w:270, h:124, x:58, y:H*0.815, opacity:.74, delay:2.75, footL:'ARGUS EVENT BUFFER', footR:'04 REC' },
     { key:'brief_05', zh:'近距雷达', no:'05', title:'PROXIMITY', tag:'RADAR / TRACKING', kind:'radar',
       w:350, h:205, x:W-390, y:H*0.070, opacity:.93, delay:1.75, footL:'02 ECHOES TRACKED', footR:'SCAN ACTIVE' },
     { key:'brief_06', zh:'航向', no:'06', title:'HEADING', tag:'REFERENCE', kind:'meter',

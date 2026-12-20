@@ -1,4 +1,4 @@
-// AEMEATH 开屏 · 启动器（node 版，2026-11-22 重做）
+// ARGUS 开屏 · 启动器（node 版，2026-11-22 重做）
 //
 // 为什么用 node 而不是 ps1：PowerShell 5.1 读无 BOM 的 UTF-8 脚本会把中文读成乱码，
 // 这个坑今晚已经踩过一次（计划任务 Last Result 1）。node 读 UTF-8 没这个问题。

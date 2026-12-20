@@ -1,11 +1,11 @@
-/* AEMEATH-ORIGIN · Aemeath 自产资产（AEMEATH 开屏插件 · 通用宿主版）· 2026-11-21 */
+/* ARGUS-ORIGIN · Argus 自产资产（ARGUS 开屏插件 · 通用宿主版）· 2026-11-21 */
 // 星云阶段：左右八块可点读模块。点一块，播对应简报，那块亮起来。
 window.NebulaModules = {
   build(container, opts) {
     opts = opts || {};
     const W = window.innerWidth, H = window.innerHeight;
     const defs = [
-      { key: 'brief_01', no: '01', title: 'AEMEATH BRIEFING', side: 'left',  zh: '史塔克工业简报' },
+      { key: 'brief_01', no: '01', title: 'ARGUS BRIEFING', side: 'left',  zh: '史塔克工业简报' },
       { key: 'brief_02', no: '02', title: 'ARC REACTOR',    side: 'left',  zh: '反应堆' },
       { key: 'brief_03', no: '03', title: 'THERMAL',        side: 'left',  zh: '温度遥测' },
       { key: 'brief_04', no: '04', title: 'BOOT LOG',       side: 'left',  zh: '启动日志' },

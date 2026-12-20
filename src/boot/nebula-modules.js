@@ -4,7 +4,7 @@ window.NebulaModules = {
     opts = opts || {};
     const W = window.innerWidth, H = window.innerHeight;
     const defs = [
-      { key: 'brief_01', no: '01', title: 'AEMEATH BRIEFING', side: 'left',  zh: '史塔克工业简报' },
+      { key: 'brief_01', no: '01', title: 'ARGUS BRIEFING', side: 'left',  zh: '史塔克工业简报' },
       { key: 'brief_02', no: '02', title: 'ARC REACTOR',    side: 'left',  zh: '反应堆' },
       { key: 'brief_03', no: '03', title: 'THERMAL',        side: 'left',  zh: '温度遥测' },
       { key: 'brief_04', no: '04', title: 'BOOT LOG',       side: 'left',  zh: '启动日志' },
